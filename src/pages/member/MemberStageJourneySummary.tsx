@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import { CalendarDays, ChevronDown, ExternalLink, MapPin, Pencil } from 'lucide-react';
 import type { EventLineupRole, MemberStageExperience } from '@/lib/types';
 import { supabase } from '@/lib/supabase';
-import { formatDate, getEventStatus, isStandupindoCilegonOrganizer, safeExternalUrl } from '@/lib/format';
+import { formatDate, getEventStatus, isStandupindoOrganizer, safeExternalUrl } from '@/lib/format';
 import { MemberModal } from '@/components/member/MemberModal';
 import { SlidingTabIndicator } from '@/components/ui/SlidingTabIndicator';
 
@@ -61,7 +61,7 @@ export function MemberStageJourneySummary({ komikaId, onManage }: { komikaId: st
       supabase.from('event_lineups')
         .select('id, role_category, role_title, event:events!inner(title, slug, date, time, venue, location, description, poster, status, published)')
         .eq('komika_id', komikaId)
-        .eq('events.published', true),
+        .eq('event.published', true),
       supabase.from('member_stage_experiences')
         .select('id, komika_id, event_date, event_name, event_type, role, custom_role, organizer, city, external_url, created_at, updated_at')
         .eq('komika_id', komikaId)
@@ -79,7 +79,7 @@ export function MemberStageJourneySummary({ komikaId, onManage }: { komikaId: st
         .sort((first, second) => second.event.date.localeCompare(first.event.date));
       setOfficial(completed);
       setExternal(((externalResult.data ?? []) as MemberStageExperience[])
-        .filter((entry) => !isStandupindoCilegonOrganizer(entry.organizer)));
+        .filter((entry) => !isStandupindoOrganizer(entry.organizer)));
       setLoaded(true);
     }
     setLoading(false);

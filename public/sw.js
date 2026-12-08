@@ -1,22 +1,19 @@
-const CACHE_NAME = 'standupindo-shell-v10';
+const CACHE_NAME = 'standupindo-serang-shell-v17';
 const APP_SHELL = [
   '/',
   '/index.html',
-  '/manifest.webmanifest',
-  '/manifest.public.webmanifest',
-  '/manifest.admin.webmanifest',
-  '/manifest.member.webmanifest',
-  '/assets/images/favicon.png?v=4',
-  '/assets/images/pwa-public.png',
-  '/assets/images/pwa-public-192.png',
-  '/assets/images/pwa-public-512.png',
-  '/assets/images/pwa-admin.png',
-  '/assets/images/pwa-admin-192.png',
-  '/assets/images/pwa-admin-512.png',
-  '/assets/images/pwa-member.png',
-  '/assets/images/pwa-member-192.png',
-  '/assets/images/pwa-member-512.png',
-  '/assets/images/open-mic-empty-performer.png',
+  '/manifest.webmanifest?v=13',
+  '/manifest.public.webmanifest?v=13',
+  '/manifest.admin.webmanifest?v=13',
+  '/manifest.member.webmanifest?v=13',
+  '/assets/images/favicon.png?v=6',
+  '/assets/images/pwa-public-192.png?v=13',
+  '/assets/images/pwa-public-512.png?v=13',
+  '/assets/images/pwa-admin-192.png?v=13',
+  '/assets/images/pwa-admin-512.png?v=13',
+  '/assets/images/pwa-member-192.png?v=13',
+  '/assets/images/pwa-member-512.png?v=13',
+  '/assets/images/open-mic-empty-performer-comedian.png',
 ];
 
 self.addEventListener('install', (event) => {
@@ -40,7 +37,7 @@ self.addEventListener('push', (event) => {
     payload = { body: event.data?.text() ?? '' };
   }
 
-  const title = typeof payload.title === 'string' ? payload.title : 'Standupindo Cilegon';
+  const title = typeof payload.title === 'string' ? payload.title : 'Standupindo Serang';
   let image;
   if (typeof payload.image === 'string' && payload.image.trim()) {
     try {
@@ -52,8 +49,8 @@ self.addEventListener('push', (event) => {
   }
   const options = {
     body: typeof payload.body === 'string' ? payload.body : 'Ada informasi baru untuk kamu.',
-    icon: '/assets/images/favicon.png?v=4',
-    badge: '/assets/images/favicon.png?v=4',
+    icon: '/assets/images/favicon.png?v=6',
+    badge: '/assets/images/favicon.png?v=6',
     tag: typeof payload.tag === 'string' ? payload.tag : undefined,
     data: { url: typeof payload.url === 'string' ? payload.url : '/' },
     ...(image ? { image } : {}),

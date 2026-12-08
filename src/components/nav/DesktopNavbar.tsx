@@ -20,12 +20,12 @@ export function DesktopNavbar({ router, settings }: { router: Router; settings: 
   const headerBrandSecond = headerBrandRest.join(' ');
 
   return (
-    <header className="relative sticky top-0 z-40 overflow-hidden border-b border-blue-900/40 bg-blue-700/95 text-white shadow-[0_4px_20px_rgba(15,23,42,0.16)] backdrop-blur-md before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-gradient-to-r before:from-sky-300 before:via-white before:to-yellow-300">
+    <header className="relative sticky top-0 z-40 overflow-hidden border-b border-blue-900/40 bg-blue-700/95 text-white shadow-[0_4px_20px_rgba(42,15,18,0.16)] backdrop-blur-md before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-gradient-to-r before:from-sky-300 before:via-white before:to-yellow-300">
       <div className="container-app flex h-16 items-center justify-between md:h-[4.5rem]">
         <button onClick={() => router.navigate('/')} className="group flex min-w-0 items-center gap-2.5 sm:gap-3" aria-label={settings.site_name}>
-          <span className="relative flex shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(29,94,219,0.1)] transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="relative flex shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(219,29,48,0.1)] transition-transform duration-200 group-hover:scale-[1.03]">
             <span className="site-brand-logo-light-leak relative isolate block h-12 w-auto overflow-hidden rounded-md sm:h-14">
-              <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt={settings.site_name} width={640} height={859} className="block h-full w-auto rounded-md object-contain" />
+              <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={settings.site_name} width={640} height={859} className="block h-full w-auto rounded-md object-contain" />
             </span>
           </span>
           <span className="site-brand-light-leak-text hidden max-w-[18rem] truncate text-[15px] font-black tracking-[-0.02em] text-white sm:inline sm:text-[15px]" data-light-leak={settings.site_short_name}>{settings.site_short_name}</span>
@@ -62,7 +62,7 @@ export function DesktopNavbar({ router, settings }: { router: Router; settings: 
               target="_blank"
               rel="noopener noreferrer"
               data-merch-store-trigger
-              className="flex h-10 w-10 items-center justify-center rounded-full text-white transition hover:bg-white/15 hover:text-blue-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
+              className="flex h-10 w-10 items-center justify-center rounded-full text-yellow-300 transition hover:bg-white/15 hover:text-yellow-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70"
               aria-label={`Buka toko Merch ${settings.site_name}`}
               title={`Toko Merch ${settings.site_name}`}
             >
@@ -71,7 +71,7 @@ export function DesktopNavbar({ router, settings }: { router: Router; settings: 
           )}
           <button
             onClick={() => router.navigate('/panduan')}
-            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${isGuideActive ? 'bg-white text-blue-700 shadow-[0_2px_10px_rgba(15,23,42,0.22)] ring-2 ring-blue-200/80' : 'text-white hover:bg-white/15 hover:text-blue-100'}`}
+            className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-full transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/70 ${isGuideActive ? 'bg-white text-blue-700 shadow-[0_2px_10px_rgba(42,15,18,0.22)] ring-2 ring-blue-200/80' : 'text-yellow-300 hover:bg-white/15 hover:text-yellow-200'}`}
             aria-label="Panduan dan FAQ"
             title="Panduan dan FAQ"
             aria-current={isGuideActive ? 'page' : undefined}

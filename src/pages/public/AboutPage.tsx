@@ -29,14 +29,14 @@ export function AboutPage({ router, settings }: { router: Router; settings: Site
               <div className="mb-6 flex items-center gap-4 border-b border-[#8d7a58]/25 pb-5 sm:mb-7 sm:gap-5 sm:pb-6">
                 <button
                   onClick={() => setLogoLightbox(true)}
-                  aria-label="Lihat logo Standupindo Cilegon"
+                  aria-label="Lihat logo Standupindo Serang"
                   className="group flex h-[4.5rem] w-[4.5rem] shrink-0 items-center justify-center transition-transform duration-200 hover:scale-[1.03] sm:h-20 sm:w-20"
                 >
-                  <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt={`Logo ${settings.site_name}`} className="h-full w-full object-contain" />
+                  <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={`Logo ${settings.site_name}`} className="h-full w-full object-contain" />
                 </button>
                 <div className="min-w-0 font-mono text-[#302b22]">
                   <p className="text-[10px] font-bold uppercase tracking-[0.2em] text-[#806b46] sm:text-xs">{settings.site_name}</p>
-                  <h2 className="mt-1 text-lg font-black leading-tight tracking-tight sm:text-2xl">{settings.about_story_title?.trim() || 'Standupindo Cilegon: The Story'}</h2>
+                  <h2 className="mt-1 text-lg font-black leading-tight tracking-tight sm:text-2xl">{settings.about_story_title?.trim() || 'Serang dengan Tawa'}</h2>
                   <p className="mt-1 text-xs italic leading-5 text-[#625740] sm:text-sm">{settings.about_story_tagline?.trim() || 'Berawal dari tawa, tumbuh menjadi cerita.'}</p>
                 </div>
               </div>
@@ -49,11 +49,11 @@ export function AboutPage({ router, settings }: { router: Router; settings: Site
           </article>
 
           <div className="mx-auto mt-8 max-w-2xl text-center">
-            <div data-scroll-reveal className="scroll-reveal overflow-hidden rounded-[30px] border border-slate-200 bg-[radial-gradient(circle_at_top,_rgba(96,165,250,0.12),_transparent_42%),linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)] sm:p-6">
-              <div className="rounded-[24px] border border-blue-100 bg-white/90 p-5 shadow-[0_10px_25px_rgba(37,99,235,0.06)]">
-                <button onClick={() => setLogoLightbox(true)} aria-label="Lihat logo Standupindo Cilegon" className="group mx-auto block">
-                  <div className="relative mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-[26px] border border-blue-100 bg-white shadow-[0_12px_28px_rgba(29,94,219,0.12)] transition-transform duration-200 group-hover:scale-[1.02]">
-                    <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt={`Logo ${settings.site_name}`} className="h-16 w-16 object-contain" />
+            <div data-scroll-reveal className="scroll-reveal overflow-hidden rounded-[30px] border border-slate-200 bg-[radial-gradient(circle_at_top,_rgba(250,96,111,0.12),_transparent_42%),linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-4 shadow-[0_18px_45px_rgba(42,15,18,0.06)] sm:p-6">
+              <div className="rounded-[24px] border border-blue-100 bg-white/90 p-5 shadow-[0_10px_25px_rgba(235,37,57,0.06)]">
+                <button onClick={() => setLogoLightbox(true)} aria-label="Lihat logo Standupindo Serang" className="group mx-auto block">
+                  <div className="relative mx-auto flex h-24 w-24 items-center justify-center overflow-hidden rounded-[26px] border border-blue-100 bg-white shadow-[0_12px_28px_rgba(219,29,48,0.12)] transition-transform duration-200 group-hover:scale-[1.02]">
+                    <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={`Logo ${settings.site_name}`} className="h-16 w-16 object-contain" />
                   </div>
                 </button>
                 <p className="mt-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-600">Community</p>
@@ -66,7 +66,7 @@ export function AboutPage({ router, settings }: { router: Router; settings: Site
                 {ACTIVITIES.map((a) => {
                   const Icon = a.icon;
                   return (
-                    <div key={a.label} className="rounded-[20px] border border-slate-200 bg-white/90 p-4 shadow-[0_8px_22px_rgba(15,23,42,0.03)]">
+                    <div key={a.label} className="rounded-[20px] border border-slate-200 bg-white/90 p-4 shadow-[0_8px_22px_rgba(42,15,18,0.03)]">
                       <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-700 shadow-inner ring-1 ring-blue-100">
                         <Icon className="h-5 w-5" />
                       </div>
@@ -79,7 +79,7 @@ export function AboutPage({ router, settings }: { router: Router; settings: Site
           </div>
         </div>
       </div>
-      <ImageLightbox src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt={`Logo ${settings.site_name}`} open={logoLightbox} onClose={() => setLogoLightbox(false)} closeAriaLabel="Tutup logo" />
+      <ImageLightbox src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={`Logo ${settings.site_name}`} open={logoLightbox} onClose={() => setLogoLightbox(false)} closeAriaLabel="Tutup logo" />
     </div>
   );
 }

@@ -223,24 +223,24 @@ export function HomePage({ router }: Props) {
         <div className="hero-flag-glow hero-flag-glow-two" aria-hidden="true" />
         <div className="hero-flag-wave hero-flag-wave-one" aria-hidden="true" />
         <div className="hero-flag-wave hero-flag-wave-two" aria-hidden="true" />
-        <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt="" aria-hidden="true" width={640} height={859} fetchPriority="high" className="hero-watermark" />
+        <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="" aria-hidden="true" width={640} height={859} fetchPriority="high" className="hero-watermark" />
 
         <div className="container-app relative z-10 py-7 sm:py-10 lg:py-16">
           <div className="max-w-2xl animate-fade-up">
             <div className="inline-flex items-center gap-2 rounded-full bg-white/12 px-3 py-1.5 text-[11px] font-semibold ring-1 ring-white/20 backdrop-blur-sm sm:text-xs">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FBBF24] text-[#0B1F44]">
+              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#FFC72C] text-[#6B1F2A]">
                 <Sparkles className="h-3 w-3" />
               </span>
-              Standupindo Cilegon · Cilegon, Banten
+              Standupindo Serang · Kota Serang, Banten
             </div>
             <h1 className="mt-4 max-w-3xl text-[2.2rem] font-extrabold leading-[1.05] tracking-[-0.04em] text-white sm:mt-5 sm:text-4xl lg:text-[4rem]">
-              {settings.home_hero_title?.trim() || 'Komunitas Stand Up Comedy Cilegon'}
+              {settings.home_hero_title?.trim() || 'Serang dengan Tawa'}
             </h1>
-            <p className="mt-4 max-w-2xl text-[13px] font-semibold leading-6 text-[#BFDBFE] sm:mt-5 sm:text-base sm:leading-7 lg:text-lg lg:leading-8">
-              {settings.home_hero_description?.trim() || 'Dari Tawa, Jadi Karya. Menjadi ruang bertemunya komika, penikmat komedi, dan insan kreatif untuk berbagi tawa, mengembangkan potensi, serta membangun ekosistem stand up comedy di Cilegon.'}
+            <p className="mt-4 max-w-2xl text-[13px] font-semibold leading-6 text-[#FFF0C2] sm:mt-5 sm:text-base sm:leading-7 lg:text-lg lg:leading-8">
+              {settings.home_hero_description?.trim() || 'Orang-orang yang percaya bahwa komedi bisa menjadi ruang untuk berkarya, belajar, dan saling terhubung.'}
             </p>
             <div className="mt-6 flex flex-col gap-3 sm:mt-7 sm:flex-row">
-              <button onClick={() => router.navigate('/open-mic')} className="home-open-mic-cta inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#0B1F44] shadow-[0_12px_24px_rgba(11,31,68,0.22)] transition-all hover:scale-[1.02] hover:shadow-[0_16px_28px_rgba(11,31,68,0.28)] active:scale-95">
+              <button onClick={() => router.navigate('/open-mic')} className="home-open-mic-cta inline-flex items-center justify-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-[#6B1F2A] shadow-[0_12px_24px_rgba(107,31,42,0.22)] transition-all hover:scale-[1.02] hover:shadow-[0_16px_28px_rgba(107,31,42,0.28)] active:scale-95">
                 <span className="relative z-10 inline-flex items-center gap-2">
                   <Mic aria-hidden="true" className="home-hero-cta-icon home-hero-cta-icon-mic h-5 w-5 sm:h-[1.375rem] sm:w-[1.375rem]" /> Temukan Open Mic
                 </span>
@@ -263,7 +263,7 @@ export function HomePage({ router }: Props) {
               type="button"
               onClick={() => router.navigate(`/recap/${publishedRecap.year}`)}
               aria-label={`Buka Annual Recap ${publishedRecap.year}`}
-              className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-cyan-900/20 bg-gradient-to-r from-[#0B1F44] via-[#123B55] to-[#155E63] px-5 py-5 text-left text-white shadow-[0_12px_28px_rgba(11,31,68,0.16)] transition hover:shadow-[0_16px_34px_rgba(11,31,68,0.22)] sm:px-7 sm:py-6"
+              className="group flex w-full items-center justify-between gap-4 overflow-hidden rounded-2xl border border-[#6B1F2A]/20 bg-gradient-to-r from-[#6B1F2A] via-[#8F2630] to-[#D62828] px-5 py-5 text-left text-white shadow-[0_12px_28px_rgba(107,31,42,0.16)] transition hover:shadow-[0_16px_34px_rgba(107,31,42,0.22)] sm:px-7 sm:py-6"
             >
               <span className="min-w-0">
                 <span className="inline-flex rounded-full border border-amber-200/40 bg-amber-300/15 px-2.5 py-1 text-[10px] font-bold uppercase text-amber-100">Cerita tahunan</span>
@@ -360,7 +360,7 @@ export function HomePage({ router }: Props) {
         {/* KOMIKA */}
         <section data-home-reveal className="home-reveal">
           <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
-            <div className="min-w-0 flex-1 border-l-4 border-l-blue-500 pl-3 sm:pl-4"><SectionHeader title="Komika" subtitle="Kenali talent Standupindo Cilegon." /></div>
+            <div className="min-w-0 flex-1 border-l-4 border-l-blue-500 pl-3 sm:pl-4"><SectionHeader title="Komika" subtitle="Kenali talent Standupindo Serang." /></div>
             <button type="button" onClick={() => router.navigate('/komika')} aria-label="Lihat semua Komika" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-blue-600 sm:mr-2"><Drama aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
             <button onClick={() => router.navigate('/komika')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 hover:gap-2 transition-all sm:inline-flex">
               Lihat semua <ArrowRight className="h-4 w-4" />
@@ -397,7 +397,7 @@ export function HomePage({ router }: Props) {
         {/* PARTNERS */}
         {(partnersByCategory.sponsor.length > 0 || partnersByCategory.support.length > 0 || partnersByCategory.media_partner.length > 0) && (
           <section data-home-reveal className="home-reveal">
-            <div className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-[0_12px_28px_rgba(2,12,32,0.12)] sm:rounded-3xl sm:p-7">
+            <div className="w-full rounded-2xl border border-slate-200 bg-white p-4 text-center shadow-[0_12px_28px_rgba(32,2,5,0.12)] sm:rounded-3xl sm:p-7">
               <SectionHeader title="Our Beloved Partner" subtitle="Mereka yang turut mendukung komitmen kami." align="center" />
               <div className="mt-4 border-t border-slate-100 pt-3 sm:mt-5 sm:pt-4">
                 <PartnerMarqueeCollection partnersByCategory={partnersByCategory} showCategoryLabels={false} className="partner-marquee-embedded" />
@@ -414,7 +414,7 @@ export function HomePage({ router }: Props) {
               <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 ring-1 ring-white/20">
                 <Handshake className="h-7 w-7" />
               </div>
-              <h2 className="mt-5 text-2xl font-extrabold sm:text-3xl">Mau berkolaborasi dengan Standupindo Cilegon?</h2>
+              <h2 className="mt-5 text-2xl font-extrabold sm:text-3xl">Mau berkolaborasi dengan Standupindo Serang?</h2>
               <p className="mt-3 text-sm text-blue-100 sm:text-base">Mari berkolaborasi untuk sponsorship, event, atau partnership venue bersama kami.</p>
               <button onClick={() => router.navigate('/more/kerja-sama')} className="mt-6 inline-flex items-center gap-2 rounded-xl bg-white px-6 py-3.5 text-sm font-bold text-blue-700 shadow-lg transition hover:scale-[1.02] active:scale-95">
                 Kerja Sama <ArrowRight className="h-4 w-4" />

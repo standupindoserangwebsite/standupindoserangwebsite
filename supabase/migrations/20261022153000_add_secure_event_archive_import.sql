@@ -172,7 +172,7 @@ BEGIN
         AND existing.role = experience_row->>'role'
         AND coalesce(existing.custom_role, '') = coalesce(experience_row->>'custom_role', '')
         AND lower(coalesce(existing.city, '')) = lower(experience_row->>'city')
-        AND coalesce(existing.organizer, '') = 'Standupindo Cilegon'
+        AND coalesce(existing.organizer, '') = 'Standupindo Serang'
     ) THEN
       INSERT INTO public.member_stage_experiences (
         komika_id,
@@ -191,7 +191,7 @@ BEGIN
         experience_row->>'event_type',
         experience_row->>'role',
         nullif(experience_row->>'custom_role', ''),
-        'Standupindo Cilegon',
+        'Standupindo Serang',
         experience_row->>'city'
       );
       experiences_created := experiences_created + 1;

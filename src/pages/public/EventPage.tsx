@@ -194,7 +194,7 @@ export function EventPage({ router }: { router: Router }) {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader router={router} title="Event" subtitle="Malam penuh tawa bersama komika terbaik Cilegon." />
+      <PageHeader router={router} title="Event" subtitle="Malam penuh tawa bersama komika terbaik Serang." />
 
       <div className="container-app py-6 space-y-8 sm:py-8 sm:space-y-10">
         {notificationParticipantId && notificationTargetError && <p role="alert" className="rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900">{notificationTargetError}</p>}
@@ -297,7 +297,7 @@ export function EventPage({ router }: { router: Router }) {
                   <span className="h-8 w-1 shrink-0 rounded-full bg-blue-700" />
                   <h2 className="text-2xl font-black tracking-tight text-white sm:text-3xl">Event Selesai</h2>
                 </div>
-                <span aria-label={`${completed.length} event selesai`} className="flex shrink-0 flex-col items-center text-white drop-shadow-[0_2px_10px_rgba(59,130,246,0.5)]">
+                <span aria-label={`${completed.length} event selesai`} className="flex shrink-0 flex-col items-center text-white drop-shadow-[0_2px_10px_rgba(246,59,78,0.5)]">
                   <AnimatedCount value={completed.length} className="text-4xl font-black leading-none tabular-nums sm:text-5xl" />
                   <span className="mt-1 text-[10px] font-extrabold uppercase leading-none tracking-[0.18em] sm:text-xs">EVENT</span>
                 </span>
@@ -397,7 +397,7 @@ function CompletedEventCard({ event, router }: { event: EventItem; router: Route
       className="group w-full min-w-0 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-4"
     >
       <span
-        className="relative block w-full overflow-hidden rounded-none bg-slate-200 shadow-[0_8px_20px_rgba(15,23,42,0.14)] ring-1 ring-slate-900/10 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_16px_30px_rgba(15,23,42,0.22)] group-hover:ring-blue-700/30"
+        className="relative block w-full overflow-hidden rounded-none bg-slate-200 shadow-[0_8px_20px_rgba(42,15,18,0.14)] ring-1 ring-slate-900/10 transition duration-300 group-hover:-translate-y-1 group-hover:shadow-[0_16px_30px_rgba(42,15,18,0.22)] group-hover:ring-blue-700/30"
         style={{ aspectRatio: '4 / 5' }}
       >
         {event.poster && !posterFailed ? (

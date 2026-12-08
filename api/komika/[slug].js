@@ -1,5 +1,5 @@
-const SITE_NAME = 'Standupindo Cilegon';
-const DEFAULT_IMAGE = '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png';
+const SITE_NAME = 'Standupindo Serang';
+const DEFAULT_IMAGE = '/assets/images/Standupindo%20Serang%20Logo.png';
 
 function escapeHtml(value) {
   return String(value).replace(/[&<>"']/g, (character) => ({
@@ -20,7 +20,7 @@ export default async function handler(request, response) {
   }
 
   const protocol = String(request.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
-  const host = request.headers['x-forwarded-host'] || request.headers.host || 'standupindocilegon.com';
+  const host = String(request.headers['x-forwarded-host'] || request.headers.host || 'localhost').split(',')[0].trim();
   const origin = `${protocol}://${host}`;
   const canonicalUrl = new URL(`/komika/${encodeURIComponent(slug)}`, origin).toString();
   let profile = null;

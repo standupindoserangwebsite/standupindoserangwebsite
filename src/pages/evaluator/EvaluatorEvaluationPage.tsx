@@ -6,6 +6,7 @@ import { StatusBanner } from '@/components/ui/StatusBanner';
 import { MemberModal } from '@/components/member/MemberModal';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { isStandupindoOrganizer } from '@/lib/format';
 import type { Evaluation, OpenMic, OpenMicRegistration } from '@/lib/types';
 
 const EMPTY_FORM = {
@@ -94,7 +95,7 @@ export function EvaluatorEvaluationPage({ router, openMicId }: { router: Router;
         .filter((row) => row.komika_id !== ownProfile?.id)
         .filter((row) => row.id !== user.id)
         .filter((row) => Boolean(row.komika_id))
-        .filter((row) => row.community?.toLowerCase().includes('standupindo cilegon'));
+        .filter((row) => isStandupindoOrganizer(row.community));
       setPerformers(safeList);
       const { data: evaluationRows } = await supabase.from('evaluations').select('performer_registration_id, status').eq('open_mic_id', openMicId).eq('evaluator_user_id', user.id).in('performer_registration_id', safeList.map((row) => row.id));
       const nextStatuses = Object.fromEntries(((evaluationRows ?? []) as Array<{ performer_registration_id: string; status: Evaluation['status'] }>).map((row) => [row.performer_registration_id, row.status]));
@@ -274,7 +275,7 @@ export function EvaluatorEvaluationPage({ router, openMicId }: { router: Router;
             </div>
           </div>
 
-          <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.04)] sm:p-5">
+          <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(42,15,18,0.04)] sm:p-5">
             <div className="flex items-center gap-3">
               <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-amber-100 text-amber-600"><UserRound className="h-5 w-5" /></div>
               <div className="min-w-0">
@@ -292,7 +293,7 @@ export function EvaluatorEvaluationPage({ router, openMicId }: { router: Router;
               </div>
               {performerPickerOpen && <>
                 <button type="button" className="fixed inset-0 z-20 cursor-default" onClick={() => setPerformerPickerOpen(false)} aria-label="Tutup daftar performer" />
-                <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.14)]">
+                <div className="absolute left-0 right-0 top-full z-30 mt-2 max-h-80 overflow-y-auto rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_18px_40px_rgba(42,15,18,0.14)]">
                   {folderPerformers.length > 0 && <PerformerOptions title={performerFolder === 'completed' ? 'Sudah dievaluasi · Preview' : 'Belum dievaluasi'} performers={folderPerformers} selectedId={selectedPerformer?.id ?? null} evaluationStatuses={evaluationStatuses} onSelect={(id) => { setSelectedPerformerId(id); setPerformerSearch(''); setPerformerPickerOpen(false); }} />}
                   {folderPerformers.length === 0 && <p className="px-3 py-3 text-sm text-slate-500">{performerFolder === 'completed' ? 'Belum ada evaluasi terkirim.' : 'Semua performer sudah dievaluasi.'}</p>}
                 </div>
@@ -305,7 +306,7 @@ export function EvaluatorEvaluationPage({ router, openMicId }: { router: Router;
           </div>
 
           {selectedPerformer ? (
-            <div className="rounded-[28px] border border-blue-100 bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.05)] sm:p-5">
+            <div className="rounded-[28px] border border-blue-100 bg-white p-4 shadow-[0_10px_28px_rgba(42,15,18,0.05)] sm:p-5">
               <div className="mb-4 flex items-center justify-between gap-3">
                 <div>
                   <p className="text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{evaluationStatuses[selectedPerformer.id] === 'submitted' ? 'Preview Evaluasi' : 'Evaluasi'}</p>
@@ -367,7 +368,7 @@ export function EvaluatorEvaluationPage({ router, openMicId }: { router: Router;
             <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center shadow-sm sm:rounded-[28px] sm:p-8">
               <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"><UserRound className="h-6 w-6" /></div>
               <p className="mt-3 text-sm font-bold text-slate-700">Belum ada performer yang bisa dievaluasi</p>
-              <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-slate-500">Hanya anggota Standupindo Cilegon yang sudah ditandai tampil yang dapat dievaluasi.</p>
+              <p className="mx-auto mt-1 max-w-sm text-xs leading-5 text-slate-500">Hanya anggota Standupindo Serang yang sudah ditandai tampil yang dapat dievaluasi.</p>
             </div>
           )}
         </div>

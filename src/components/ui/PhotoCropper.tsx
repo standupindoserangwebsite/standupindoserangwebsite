@@ -134,7 +134,7 @@ export function PhotoCropper({ src, originalFile, folder, bucket = 'standupindo-
   return createPortal(
     <div className="fixed inset-0 z-[1000] flex items-center justify-center overflow-hidden overscroll-contain md:p-4" role="dialog" aria-modal="true">
       <div className="absolute inset-0 bg-slate-950/65 backdrop-blur-sm" onClick={() => { if (!saving) onCancel(); }} />
-      <div className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden border-slate-200 bg-white shadow-[0_24px_60px_rgba(15,23,42,0.3)] md:h-auto md:max-h-[min(94dvh,900px)] md:max-w-3xl md:rounded-[28px] md:border">
+      <div className="relative z-10 flex h-[100dvh] max-h-[100dvh] w-full flex-col overflow-hidden border-slate-200 bg-white shadow-[0_24px_60px_rgba(42,15,18,0.3)] md:h-auto md:max-h-[min(94dvh,900px)] md:max-w-3xl md:rounded-[28px] md:border">
         <div className="flex shrink-0 items-center justify-between gap-3 border-b border-slate-100 px-4 pb-3 pt-[calc(0.75rem+env(safe-area-inset-top))] sm:px-5 md:pt-3">
           <div>
             <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700">{adjustLogo ? 'Logo Partner' : cropAspect ? 'Gambar Banner' : 'Foto Profil'}</p>
@@ -154,7 +154,7 @@ export function PhotoCropper({ src, originalFile, folder, bucket = 'standupindo-
               >
                 {cropSize && (
                   <div
-                    className="relative aspect-square max-h-full max-w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.12)]"
+                    className="relative aspect-square max-h-full max-w-full overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-[0_8px_24px_rgba(42,15,18,0.12)]"
                     style={{ width: cropSize.width, height: cropSize.height }}
                     onPointerDown={(event) => {
                       if (!event.isPrimary) return;

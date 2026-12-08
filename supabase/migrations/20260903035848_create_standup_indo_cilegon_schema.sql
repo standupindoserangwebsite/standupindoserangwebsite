@@ -123,6 +123,7 @@ CREATE TABLE IF NOT EXISTS komika (
   instagram_url text,
   tiktok_url text,
   youtube_url text,
+  featured_order integer,
   specialties text[] NOT NULL DEFAULT '{}',
   status text NOT NULL DEFAULT 'active',
   published boolean NOT NULL DEFAULT true,
@@ -144,12 +145,12 @@ CREATE POLICY "admin_all_komika" ON komika FOR ALL
 -- ============================================================
 CREATE TABLE IF NOT EXISTS site_settings (
   id int PRIMARY KEY DEFAULT 1,
-  whatsapp_admin text NOT NULL DEFAULT '6281234567890',
-  instagram_url text NOT NULL DEFAULT 'https://instagram.com/standupindocilegon',
-  tiktok_url text NOT NULL DEFAULT 'https://tiktok.com/@standupindocilegon',
-  youtube_url text NOT NULL DEFAULT 'https://youtube.com/@standupindocilegon',
-  address text NOT NULL DEFAULT 'Cilegon, Banten',
-  short_description text NOT NULL DEFAULT 'Komunitas stand-up comedy di Cilegon yang menjadi ruang untuk tampil, berkarya, dan berkembang bersama.',
+  whatsapp_admin text NOT NULL DEFAULT '',
+  instagram_url text NOT NULL DEFAULT 'https://www.instagram.com/standupindo_srg/',
+  tiktok_url text NOT NULL DEFAULT 'https://www.tiktok.com/@standupindo_serang',
+  youtube_url text NOT NULL DEFAULT 'https://www.youtube.com/@standupindoserang',
+  address text NOT NULL DEFAULT 'Kota Serang, Banten',
+  short_description text NOT NULL DEFAULT 'Orang-orang yang percaya bahwa komedi bisa menjadi ruang untuk berkarya, belajar, dan saling terhubung. Perjalanan ini menjadi fondasi bagi Standupindo Serang untuk terus menjaga api stand-up comedy dan melahirkan generasi komika berikutnya.',
   CONSTRAINT single_row CHECK (id = 1)
 );
 ALTER TABLE site_settings ENABLE ROW LEVEL SECURITY;

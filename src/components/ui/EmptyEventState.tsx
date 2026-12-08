@@ -12,7 +12,7 @@ export function EmptyEventState({ action }: Props) {
         <div className="empty-event-beam empty-event-beam-left" />
         <div className="empty-event-beam empty-event-beam-right" />
         <div className="empty-event-rug" />
-        <img src="/assets/images/open-mic-empty-performer.png" alt="" className="empty-event-performer" />
+        <img src="/assets/images/open-mic-empty-performer-comedian.png" alt="" className="empty-event-performer" />
         <div className="empty-event-audience empty-event-audience-back">
           <span /><span /><span /><span /><span /><span /><span />
         </div>
@@ -25,7 +25,7 @@ export function EmptyEventState({ action }: Props) {
           <span>Sesuatu yang seru</span>
           <span>sedang disiapkan.</span>
         </h3>
-        <p>Nantikan event berikutnya dari Standupindo Cilegon!</p>
+        <p>Nantikan event berikutnya dari Standupindo Serang!</p>
         {action && <div className="empty-event-action">{action}</div>}
       </div>
     </div>

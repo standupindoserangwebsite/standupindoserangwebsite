@@ -9,9 +9,12 @@ export function formatStageName(value: string): string {
   return value.trim().replace(/(^|[\s-])(\p{L})/gu, (_match, separator: string, letter: string) => `${separator}${letter.toLocaleUpperCase('id-ID')}`);
 }
 
-export function isStandupindoCilegonOrganizer(organizer: string | null) {
+export function isStandupindoOrganizer(organizer: string | null) {
   const normalized = (organizer ?? '').toLocaleLowerCase('id-ID').replace(/[^a-z0-9]/g, '');
-  return normalized === 'standupindocilegon' || normalized === 'komunitasstandupindocilegon';
+  return [
+    'standupindoserang',
+    'komunitasstandupindoserang',
+  ].includes(normalized);
 }
 
 export function getOpenMicNumbers(openMics: Array<Pick<OpenMic, 'id' | 'date' | 'created_at'>>): Map<string, number> {
@@ -55,7 +58,7 @@ export function normalizeWhatsappNumber(number: string): string {
 export function waLink(number: string, message?: string): string {
   const clean = normalizeWhatsappNumber(number);
   if (!clean) return '#';
-  const text = `?text=${encodeURIComponent(message ?? 'Halo Admin Standupindo Cilegon, saya ingin menghubungi terkait pendaftaran Open Mic.')}`;
+  const text = `?text=${encodeURIComponent(message ?? 'Halo Admin Standupindo Serang, saya ingin menghubungi terkait pendaftaran Open Mic.')}`;
   return `https://wa.me/${clean}${text}`;
 }
 

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Lock, Mail, ArrowLeft, Eye, EyeOff } from 'lucide-react';
 import type { Router } from '@/lib/router';
 import { useAuth } from '@/lib/auth-context';
@@ -13,6 +13,21 @@ export function AdminLoginPage({ router }: { router: Router }) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
   const [activeDeviceLabel, setActiveDeviceLabel] = useState('');
+  const [showIntro, setShowIntro] = useState(
+    () => typeof window !== 'undefined' && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [introMounted, setIntroMounted] = useState(showIntro);
+
+  useEffect(() => {
+    if (!introMounted) return;
+
+    const fadeOutTimer = window.setTimeout(() => setShowIntro(false), 2200);
+    const unmountTimer = window.setTimeout(() => setIntroMounted(false), 2600);
+    return () => {
+      window.clearTimeout(fadeOutTimer);
+      window.clearTimeout(unmountTimer);
+    };
+  }, [introMounted]);
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -61,18 +76,32 @@ export function AdminLoginPage({ router }: { router: Router }) {
 
   return (
     <div className="admin-login-page flex min-h-screen items-center justify-center px-4">
-      <div className="w-full max-w-md animate-scale-in">
+      {introMounted && (
+        <div className={`admin-login-intro ${showIntro ? 'is-visible' : 'is-exiting'}`} aria-hidden={!showIntro}>
+          <div className="admin-login-intro__content">
+            <span className="relative mx-auto flex w-fit shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(219,29,48,0.1)] admin-login-intro__logo">
+              <span className="site-brand-logo-light-leak relative isolate block h-12 w-auto overflow-hidden rounded-md sm:h-14">
+                <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="" className="block h-full w-auto rounded-md object-contain" />
+              </span>
+            </span>
+            <h1 className="admin-login-intro__greeting mt-5 text-2xl font-extrabold text-[#3D161C] sm:text-3xl">Selamat Datang Kembali</h1>
+            <p className="admin-login-intro__title mt-1 text-sm text-[#6B1F2A] sm:text-base">Admin Panel Standupindo Serang</p>
+            <p className="admin-login-intro__message mx-auto mt-3 max-w-sm text-sm leading-relaxed text-[#6B1F2A]">Senang melihat Anda kembali. Silakan lanjutkan aktivitas Anda.</p>
+          </div>
+        </div>
+      )}
+      {!showIntro && <div className="w-full max-w-md animate-scale-in">
         <div className="mb-6 text-center">
-          <span className="relative mx-auto flex w-fit shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(29,94,219,0.1)]">
+          <span className="relative mx-auto flex w-fit shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(219,29,48,0.1)]">
             <span className="site-brand-logo-light-leak relative isolate block h-12 w-auto overflow-hidden rounded-md sm:h-14">
-              <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt="Logo Standupindo Cilegon" className="block h-full w-auto rounded-md object-contain" />
+              <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="Logo Standupindo Serang" className="block h-full w-auto rounded-md object-contain" />
             </span>
           </span>
-          <h1 className="mt-4 text-xl font-extrabold text-white">Admin Panel</h1>
-          <p className="mt-1 max-w-full truncate text-sm text-blue-200">{settings.site_name}</p>
+          <h1 className="mt-4 text-xl font-extrabold text-[#3D161C]">Admin Panel</h1>
+          <p className="mt-1 max-w-full truncate text-sm text-[#6B1F2A]">{settings.site_name}</p>
         </div>
 
-        <form onSubmit={handleSubmit} className="rounded-2xl bg-white p-6 shadow-xl space-y-4">
+        <form onSubmit={handleSubmit} className="space-y-4 rounded-2xl bg-white p-6 shadow-xl ring-1 ring-[#3D161C]/10">
           {sessionNotice && <div role="status" className="rounded-xl bg-amber-50 px-4 py-3 text-sm font-semibold text-amber-900 ring-1 ring-amber-200">{sessionNotice}<button type="button" onClick={clearSessionNotice} className="ml-2 font-bold underline">Tutup</button></div>}
           {deviceSwitchPending && (
             <div role="alert" className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-950">
@@ -105,14 +134,14 @@ export function AdminLoginPage({ router }: { router: Router }) {
           {error && <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{error}</div>}
 
           {!deviceSwitchPending && <button type="submit" disabled={loading} className="btn-primary w-full !py-3.5">
-            {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Memproses...</> : 'Masuk'}
+            {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#3D161C]/30 border-t-[#3D161C]" /> Memproses...</> : 'Masuk'}
           </button>}
 
           <button type="button" onClick={() => router.navigate('/')} className="flex w-full items-center justify-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-blue-700">
             <ArrowLeft className="h-4 w-4" /> Kembali ke website
           </button>
         </form>
-      </div>
+      </div>}
     </div>
   );
 }

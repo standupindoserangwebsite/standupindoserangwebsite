@@ -93,7 +93,7 @@ export function MaterialDurationInput({ id, value, onChange, extraOption }: Mate
         </button>
       </div>
       {open && (
-        <div className={`absolute left-0 right-0 z-40 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-[0_14px_30px_rgba(15,23,42,0.16)] ${openAbove ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
+        <div className={`absolute left-0 right-0 z-40 overflow-hidden rounded-xl border border-blue-100 bg-white shadow-[0_14px_30px_rgba(42,15,18,0.16)] ${openAbove ? 'bottom-full mb-1' : 'top-full mt-1'}`}>
           <button
             type="button"
             onClick={() => { onChange(''); setOpen(false); }}

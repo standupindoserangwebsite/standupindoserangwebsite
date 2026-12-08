@@ -11,7 +11,8 @@ import {
   whatsappAccessCodeHash,
 } from '../_shared/ticketing.ts';
 import { paymentConfirmationEmailHtml } from '../_shared/ticket-email.ts';
-import { MIDTRANS_MERCHANT_ID, MIDTRANS_STATUS_API_BASE_URL } from '../_shared/midtrans.ts';
+import { MIDTRANS_STATUS_API_BASE_URL } from '../_shared/midtrans.ts';
+import { publicSiteUrl } from '../_shared/public-site-url.ts';
 
 type MidtransNotification = {
   order_id?: string;
@@ -115,7 +116,7 @@ async function sendConfirmationEmail(
     return;
   }
 
-  const content = paymentConfirmationEmailHtml(order, event, accessCode, 'https://standupindocilegon.id/tiket');
+  const content = paymentConfirmationEmailHtml(order, event, accessCode, new URL('/tiket', publicSiteUrl()).toString());
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -123,10 +124,10 @@ async function sendConfirmationEmail(
         Authorization: `Bearer ${resendApiKey}`,
         'Content-Type': 'application/json',
         'Idempotency-Key': `ticket-payment-confirmation/${order.id}`,
-        'User-Agent': 'standupindo-cilegon-ticketing/1.0',
+        'User-Agent': 'standupindo-serang-ticketing/1.0',
       },
       body: JSON.stringify({
-        from: 'Standupindo Cilegon <noreply@standupindocilegon.id>',
+        from: 'Standupindo Serang <onboarding@resend.dev>',
         to: [recipient],
         subject: content.subject,
         html: content.html,
@@ -183,8 +184,6 @@ serve(async (request) => {
   if (!constantTimeEquals(expectedSignature.toLowerCase(), notification.signature_key.toLowerCase())) {
     return json({ error: 'Signature notifikasi tidak valid.' }, 401);
   }
-  if (notification.merchant_id !== MIDTRANS_MERCHANT_ID) return json({ error: 'Merchant ID tidak cocok.' }, 400);
-
   const serviceClient = createClient(supabaseUrl, serviceRoleKey);
   const { data: transaction, error: transactionError } = await serviceClient.from('ticket_midtrans_transactions')
     .select('id, ticket_order_id, provider_order_id, gross_amount, currency, allocation_status')
@@ -208,7 +207,8 @@ serve(async (request) => {
   if (!statusResponse.ok) return json({ error: 'Status API Midtrans gagal memverifikasi transaksi.' }, 503);
 
   const status = await statusResponse.json().catch(() => null) as MidtransStatus | null;
-  if (!status || status.order_id !== transaction.provider_order_id || status.merchant_id !== MIDTRANS_MERCHANT_ID) {
+  if (!status || status.order_id !== transaction.provider_order_id
+    || !status.merchant_id || notification.merchant_id !== status.merchant_id) {
     return json({ error: 'Identitas transaksi dari Status API tidak cocok.' }, 400);
   }
   const grossAmount = parseIdrAmount(status.gross_amount);

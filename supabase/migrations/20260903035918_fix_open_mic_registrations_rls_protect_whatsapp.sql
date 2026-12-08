@@ -1,6 +1,11 @@
 -- Drop old policies
 DROP POLICY IF EXISTS "admin_all_registrations" ON open_mic_registrations;
 DROP POLICY IF EXISTS "public_insert_registrations" ON open_mic_registrations;
+DROP POLICY IF EXISTS "admin_select_registrations" ON open_mic_registrations;
+DROP POLICY IF EXISTS "admin_insert_registrations" ON open_mic_registrations;
+DROP POLICY IF EXISTS "admin_update_registrations" ON open_mic_registrations;
+DROP POLICY IF EXISTS "admin_delete_registrations" ON open_mic_registrations;
+DROP POLICY IF EXISTS "public_read_confirmed_registrations" ON open_mic_registrations;
 
 -- Admin: full CRUD (authenticated only)
 CREATE POLICY "admin_select_registrations" ON open_mic_registrations

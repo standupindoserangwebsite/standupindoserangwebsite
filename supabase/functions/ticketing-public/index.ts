@@ -2,7 +2,8 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { accessCodeHash, decryptSecret, normalizeWhatsapp, randomToken, sha256 } from '../_shared/ticketing.ts';
 import { chunkValues, fetchAllPages } from '../_shared/pagination.ts';
-import { MIDTRANS_MERCHANT_ID, MIDTRANS_SNAP_API_URL, MIDTRANS_STATUS_API_BASE_URL } from '../_shared/midtrans.ts';
+import { MIDTRANS_SNAP_API_URL, MIDTRANS_STATUS_API_BASE_URL } from '../_shared/midtrans.ts';
+import { publicSiteUrl } from '../_shared/public-site-url.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -207,6 +208,12 @@ serve(async (request) => {
       const { data: event, error: eventError } = await serviceClient.from('events')
         .select('slug').eq('id', order.event_id).maybeSingle();
       if (eventError || !event || !order.ticket_id) return json({ error: 'Event order tidak ditemukan.' }, 404);
+      let checkoutBaseUrl: string;
+      try {
+        checkoutBaseUrl = publicSiteUrl();
+      } catch (error) {
+        return json({ error: error instanceof Error ? error.message : 'PUBLIC_SITE_URL belum dikonfigurasi.' }, 503);
+      }
 
       const providerOrderId = `SIC-${order.id.replaceAll('-', '')}`;
       const { data: existingTransaction, error: transactionLoadError } = await serviceClient.from('ticket_midtrans_transactions')
@@ -246,7 +253,7 @@ serve(async (request) => {
             fraud_status?: string;
             payment_type?: string;
           } | null;
-          if (!priorStatus || priorStatus.order_id !== providerOrderId || priorStatus.merchant_id !== MIDTRANS_MERCHANT_ID) {
+          if (!priorStatus || priorStatus.order_id !== providerOrderId || !priorStatus.merchant_id) {
             return json({ error: 'Identitas transaksi sebelumnya tidak cocok. Checkout tidak dibuat ulang.' }, 409);
           }
           const priorAmount = Number(priorStatus.gross_amount);
@@ -319,7 +326,7 @@ serve(async (request) => {
           phone: order.whatsapp,
         },
         callbacks: {
-          finish: `https://standupindocilegon.id/event/${encodeURIComponent(event.slug)}/tiket/${encodeURIComponent(order.ticket_id)}?midtransOrderId=${encodeURIComponent(order.id)}`,
+          finish: new URL(`/event/${encodeURIComponent(event.slug)}/tiket/${encodeURIComponent(order.ticket_id)}?midtransOrderId=${encodeURIComponent(order.id)}`, checkoutBaseUrl).toString(),
         },
         expiry: { start_time: `${startTime} +0700`, unit: 'minute', duration: remainingMinutes },
         page_expiry: { duration: 15, unit: 'minutes' },
@@ -399,7 +406,7 @@ serve(async (request) => {
             merchant_id?: string;
           } | null;
           if (!status || status.order_id !== transaction.provider_order_id
-            || status.merchant_id !== MIDTRANS_MERCHANT_ID || !status.status_code || !status.gross_amount) {
+            || !status.merchant_id || !status.status_code || !status.gross_amount) {
             return json({ error: 'Identitas transaksi dari Midtrans tidak cocok dengan order.' }, 502);
           }
           const signatureKey = await sha512(`${status.order_id}${status.status_code}${status.gross_amount}${serverKey}`);
@@ -536,7 +543,11 @@ serve(async (request) => {
       }
       if (matchedCode.status !== 'active') return json({ error: 'Kode Akses sudah tidak berlaku.' }, 410);
       const { data: event, error: eventError } = await serviceClient.from('events').select('id, title, date, time, venue, status, poster').eq('id', matchedCode.event_id).maybeSingle();
-      if (eventError || !event) return json({ error: 'Event untuk Kode Akses tidak ditemukan.' }, 404);
+      if (eventError) {
+        console.error('Ticket access event lookup failed', eventError.message);
+        return json({ error: 'Data Event untuk Kode Akses gagal dimuat.' }, 500);
+      }
+      if (!event) return json({ error: 'Event untuk Kode Akses tidak ditemukan.' }, 404);
       if (event.status === 'completed') return json({ error_code: 'event_completed', error: 'Kode Akses sudah tidak berlaku karena Event telah selesai' }, 410);
 
       const sessionToken = randomToken();
@@ -558,14 +569,22 @@ serve(async (request) => {
       const { data: session, error: sessionError } = await serviceClient.from('ticket_access_sessions')
         .select('id, access_code_id, idle_expires_at, revoked_at').eq('session_token_hash', tokenHash).maybeSingle();
       if (sessionError || !session || session.revoked_at || new Date(session.idle_expires_at).getTime() <= Date.now()) return json({ error_code: 'session_expired', error: 'Sesi tiket sudah berakhir. Silakan login kembali.' }, 401);
-      const { data: accessCode } = await serviceClient.from('ticket_access_codes')
+      const { data: accessCode, error: accessCodeError } = await serviceClient.from('ticket_access_codes')
         .select('id, event_id, whatsapp_normalized, status, revoke_reason').eq('id', session.access_code_id).maybeSingle();
+      if (accessCodeError) {
+        console.error('Ticket access code lookup failed', accessCodeError.message);
+        return json({ error: 'Kode Akses gagal dimuat.' }, 500);
+      }
       if (!accessCode || accessCode.status !== 'active') {
         const completed = accessCode?.revoke_reason === 'event_completed';
         return json({ error_code: completed ? 'event_completed' : 'session_expired', error: completed ? 'Kode Akses sudah tidak berlaku karena Event telah selesai' : 'Kode Akses sudah tidak berlaku.' }, 410);
       }
       const { data: event, error: eventError } = await serviceClient.from('events').select('id, title, date, time, venue, location, status, poster, event_rules').eq('id', accessCode.event_id).maybeSingle();
-      if (eventError || !event) return json({ error: 'Event tidak ditemukan.' }, 404);
+      if (eventError) {
+        console.error('Ticket event lookup failed', eventError.message);
+        return json({ error: 'Informasi Event gagal dimuat.' }, 500);
+      }
+      if (!event) return json({ error: 'Event tidak ditemukan.' }, 404);
       if (event.status === 'completed') return json({ error_code: 'event_completed', error: 'Kode Akses sudah tidak berlaku karena Event telah selesai' }, 410);
 
       const { data: checkinSettings, error: checkinSettingsError } = await serviceClient.from('event_checkin_settings')

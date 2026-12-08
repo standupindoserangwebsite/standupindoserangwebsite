@@ -4,12 +4,12 @@ import { supabase } from './supabase';
 
 const FALLBACK_SETTINGS: SiteSettings = {
   id: 1,
-  site_name: 'Standupindo Cilegon',
-  site_short_name: 'STANDUPINDO CILEGON',
-  logo_url: '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png',
-  brand_primary: '#2563eb',
-  brand_hover: '#1d4ed8',
-  brand_accent: '#f59e0b',
+  site_name: 'Standupindo Serang',
+  site_short_name: 'STANDUPINDO SERANG',
+  logo_url: '/assets/images/Standupindo%20Serang%20Logo.png',
+  brand_primary: '#D62828',
+  brand_hover: '#6B1F2A',
+  brand_accent: '#FFC72C',
   whatsapp_admin: '',
   whatsapp_admin_name: '',
   whatsapp_registration: '',
@@ -18,31 +18,19 @@ const FALLBACK_SETTINGS: SiteSettings = {
   whatsapp_partnership_name: '',
   whatsapp_ticket: '',
   whatsapp_ticket_name: '',
-  instagram_url: 'https://instagram.com/standupindocilegon',
-  tiktok_url: 'https://tiktok.com/@standupindocilegon',
-  youtube_url: 'https://youtube.com/@standupindocilegon',
-  address: 'Cilegon, Banten',
-  short_description: 'Menjadi ruang bertemunya komika, penikmat komedi, dan insan kreatif untuk berbagi tawa, mengembangkan potensi, serta membangun ekosistem stand up comedy di Cilegon.',
-  home_hero_title: 'Komunitas Stand Up Comedy Cilegon',
-  home_hero_description: 'Dari Tawa, Jadi Karya. Menjadi ruang bertemunya komika, penikmat komedi, dan insan kreatif untuk berbagi tawa, mengembangkan potensi, serta membangun ekosistem stand up comedy di Cilegon.',
-  footer_description: 'Menjadi ruang bertemunya komika, penikmat komedi, dan insan kreatif untuk berbagi tawa, mengembangkan potensi, serta membangun ekosistem stand up comedy di Cilegon.',
-  about_story_title: 'Standupindo Cilegon: The Story',
-  about_story_tagline: 'Berawal dari tawa, tumbuh menjadi cerita.',
-  about_story: `November 2013 menjadi salah satu titik awal perjalanan Standupindo Cilegon. Saat itu, Adam Datau, Luthfi, dan Entus Bewok tampil membawakan stand-up comedy dalam acara Apresiasi Seni di SMPN 5 Cilegon. Sebuah penampilan sederhana yang mungkin tak pernah mereka bayangkan akan membuka jalan bagi sesuatu yang lebih besar.
+  instagram_url: 'https://www.instagram.com/standupindo_srg/',
+  tiktok_url: 'https://www.tiktok.com/@standupindo_serang',
+  youtube_url: 'https://www.youtube.com/@standupindoserang',
+  address: 'Kota Serang, Banten',
+  short_description: 'Orang-orang yang percaya bahwa komedi bisa menjadi ruang untuk berkarya, belajar, dan saling terhubung. Perjalanan ini menjadi fondasi bagi Standupindo Serang untuk terus menjaga api stand-up comedy dan melahirkan generasi komika berikutnya.',
+  home_hero_title: 'Serang dengan Tawa',
+  home_hero_description: 'Orang-orang yang percaya bahwa komedi bisa menjadi ruang untuk berkarya, belajar, dan saling terhubung.',
+  footer_description: 'Perjalanan ini menjadi fondasi bagi Standupindo Serang untuk terus menjaga api stand-up comedy dan melahirkan generasi komika berikutnya.',
+  about_story_title: 'Serang dengan Tawa',
+  about_story_tagline: 'Komedi sebagai ruang untuk berkarya, belajar, dan saling terhubung.',
+  about_story: `Orang-orang yang percaya bahwa komedi bisa menjadi ruang untuk berkarya, belajar, dan saling terhubung.
 
-Usai acara, Adam Datau mengunggah beberapa dokumentasi penampilan mereka ke Facebook. Respons pun berdatangan. Di antara banyaknya tanggapan, seorang pecinta stand-up comedy menawarkan kesempatan bagi mereka untuk tampil di Premiere Cafe.
-
-Tawaran itu membawa mereka ke sebuah panggung baru. Malam itu, mereka kembali tampil, sekaligus berkenalan dengan teman-teman dari Standupindo BSC (Banten Serang Cilegon), komunitas yang dalam perjalanannya kemudian berganti nama menjadi Standupindo Serang.
-
-Pertemuan tersebut menjadi bagian penting dari perjalanan mereka. Sebab, terkadang, sebuah perkenalan sederhana bisa membuka jalan menuju sesuatu yang sebelumnya tak pernah terpikirkan.
-
-Sekitar seminggu setelah penampilan itu, Adam Datau dihubungi oleh Ray Koto. Keduanya kemudian bertemu di Premiere Cafe. Dari pertemuan tersebut, muncul sebuah gagasan untuk membangun komunitas stand-up comedy di Kota Cilegon.
-
-Gagasan itu tidak berhenti sebagai percakapan di sebuah kafe. Open mic mulai digelar, promosi terus dilakukan, dan perlahan ruang bagi para pecinta stand-up comedy di Cilegon mulai terbentuk.
-
-Hingga akhirnya, pada Januari 2014, Standupindo Cilegon muncul ke permukaan dan secara resmi menandai terbentuknya komunitas ini.
-
-Waktu terus berjalan. Orang-orang datang dan pergi, pengalaman bertambah, dan banyak hal berubah. Namun, semangat yang mengawali perjalanan ini tetap menjadi bagian penting dari identitas Standupindo Cilegon.`,
+Perjalanan ini menjadi fondasi bagi Standupindo Serang untuk terus menjaga api stand-up comedy dan melahirkan generasi komika berikutnya.`,
   affiliation_name: 'Standupindo',
   affiliation_website: 'https://standupindo.id/',
   affiliation_logo_url: '/assets/images/image.png',

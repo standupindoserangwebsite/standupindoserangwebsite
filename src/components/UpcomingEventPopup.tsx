@@ -264,7 +264,7 @@ export function UpcomingEventPopup({ router }: { router: Router }) {
             {isEvent ? <Ticket className="h-4 w-4 shrink-0" /> : <Mic className="h-4 w-4 shrink-0" />}
             <span>{isEvent ? 'Beli Sekarang' : registrationOpen ? 'Daftar Open Mic' : 'Lihat Open Mic'}</span>
           </span>
-          <span className="inline-flex shrink-0 items-center gap-1 text-blue-100">
+          <span className="inline-flex shrink-0 items-center gap-1 text-[#3D161C]">
             {isEvent ? `Mulai ${formatPrice(upcomingPromo.cheapestTicketPrice)}` : registrationOpen ? 'DAFTAR SEKARANG' : 'Info lengkap'}
             <ArrowRight className="ml-1 h-4 w-4" />
           </span>

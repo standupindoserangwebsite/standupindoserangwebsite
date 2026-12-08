@@ -1,2 +1,7 @@
+project_id = "gguiligvwnaqymmcfsjl"
+
+[functions.automate-public-event-push]
+verify_jwt = false
+
 [functions.midtrans-notification]
 verify_jwt = false

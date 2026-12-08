@@ -49,6 +49,11 @@ type PerformerRegistration = {
   attendance_status: string;
 };
 
+type OpenMicLineupPerformer = {
+  stageName: string;
+  slug: string | null;
+};
+
 type MemberOpenMicTab = 'upcoming' | 'history';
 type PerformerReceiptPreview = { performerId: string; blob: Blob; url: string; fileName: string };
 
@@ -61,7 +66,7 @@ async function createPerformerReceiptImage(performer: PerformerSummary) {
     top: '0',
     width: '432px',
     padding: '28px 24px',
-    color: '#111827',
+    color: '#271113',
     backgroundColor: 'transparent',
     fontFamily: '"IBM Plex Mono", monospace',
   });
@@ -72,7 +77,7 @@ async function createPerformerReceiptImage(performer: PerformerSummary) {
   Object.assign(logo.style, { display: 'block', height: '48px', width: 'auto', margin: '0 auto 8px', filter: 'grayscale(1) contrast(1.35)' });
   logo.src = LOGO_URL;
   const brand = document.createElement('p');
-  brand.textContent = 'STANDUPINDO CILEGON';
+  brand.textContent = 'STANDUPINDO SERANG';
   Object.assign(brand.style, { margin: '0', fontSize: '13px', fontWeight: '800', letterSpacing: '1px' });
   const divider = document.createElement('div');
   Object.assign(divider.style, { marginTop: '12px', borderTop: '1px dashed #71717a', borderBottom: '1px dashed #71717a', height: '4px' });
@@ -83,7 +88,7 @@ async function createPerformerReceiptImage(performer: PerformerSummary) {
   subtitle.textContent = 'COMEDIAN RECAP · SEPANJANG MASA';
   Object.assign(subtitle.style, { margin: '0', fontSize: '9px', fontWeight: '700', letterSpacing: '1.5px' });
   const subtitleBrand = document.createElement('p');
-  subtitleBrand.textContent = 'DI STANDUPINDO CILEGON';
+  subtitleBrand.textContent = 'DI STANDUPINDO SERANG';
   Object.assign(subtitleBrand.style, { margin: '3px 0 0', fontSize: '9px', fontWeight: '700', letterSpacing: '1px' });
   header.append(logo, brand, divider, title, subtitle, subtitleBrand);
 
@@ -177,6 +182,12 @@ function normalizePerformerValue(value: string | null): string {
   return (value ?? '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
+function getPerformerIdentityKey(row: Pick<PerformerRegistration, 'komika_id' | 'stage_name' | 'instagram'>): string {
+  return row.komika_id
+    ? `komika:${row.komika_id}`
+    : `public:${normalizePerformerValue(row.stage_name)}|${normalizePerformerValue(row.instagram)}`;
+}
+
 function formatInstagramHandle(value: string): string {
   const username = value.trim()
     .replace(/^(?:https?:\/\/)?(?:www\.)?instagram\.com\//i, '')
@@ -193,7 +204,7 @@ export function OpenMicPage({ router }: { router: Router }) {
   const [loading, setLoading] = useState(true);
   const [mics, setMics] = useState<OpenMic[]>([]);
   const [counts, setCounts] = useState<Record<string, number>>({});
-  const [lineups, setLineups] = useState<Record<string, Array<{ stageName: string; slug: string | null }>>>({});
+  const [lineups, setLineups] = useState<Record<string, OpenMicLineupPerformer[]>>({});
   const [performerSummaries, setPerformerSummaries] = useState<PerformerSummary[]>([]);
   const [selectedPerformerId, setSelectedPerformerId] = useState<string | null>(null);
   const [sharePerformer, setSharePerformer] = useState<PerformerSummary | null>(null);
@@ -275,36 +286,50 @@ export function OpenMicPage({ router }: { router: Router }) {
           const isArchive = event && (event.status === 'completed' || event.date < new Date().toISOString().slice(0, 10));
           return Boolean(event && isArchive && r.attendance_status === 'attended');
         });
+        const uniqueAppearanceRows = new Map<string, PerformerRegistration>();
+        appearanceRows.forEach((row) => {
+          uniqueAppearanceRows.set(`${row.open_mic_id}:${getPerformerIdentityKey(row)}`, row);
+        });
+        const archivedAppearances = [...uniqueAppearanceRows.values()];
+        const seenLineups = new Map<string, Set<string>>();
         (regs ?? []).forEach((r: PerformerRegistration) => {
           const event = list.find((mic) => mic.id === r.open_mic_id);
+          if (!event) return;
           const isArchive = event && (event.status === 'completed' || event.date < new Date().toISOString().slice(0, 10));
           if (isArchive ? r.attendance_status !== 'attended' : r.attendance_status === 'absent') return;
-          c[r.open_mic_id] = (c[r.open_mic_id] ?? 0) + 1;
+          const identityKey = getPerformerIdentityKey(r);
+          const seen = seenLineups.get(r.open_mic_id) ?? new Set<string>();
+          if (seen.has(identityKey)) return;
+          seen.add(identityKey);
+          seenLineups.set(r.open_mic_id, seen);
           const profile = r.komika_id ? profileById.get(r.komika_id) : undefined;
-          names[r.open_mic_id] = [...(names[r.open_mic_id] ?? []), { stageName: r.stage_name, slug: profile?.slug ?? null }];
+          c[r.open_mic_id] = (c[r.open_mic_id] ?? 0) + 1;
+          names[r.open_mic_id] = [...(names[r.open_mic_id] ?? []), {
+            stageName: profile?.stage_name?.trim() || r.stage_name,
+            slug: profile?.slug ?? null,
+          }];
         });
         setCounts(c);
         setLineups(names);
 
         const openMicNumbersForHistory = getOpenMicNumbers(list);
         const summaryByIdentity = new Map<string, PerformerSummary & { latestDate: string }>();
-        appearanceRows.forEach((row) => {
+        archivedAppearances.forEach((row) => {
           const profile = row.komika_id ? profileById.get(row.komika_id) : undefined;
-          const identityKey = profile
-            ? `komika:${profile.id}`
-            : `public:${normalizePerformerValue(row.stage_name)}|${normalizePerformerValue(row.instagram)}`;
+          const identityKey = getPerformerIdentityKey(row);
           const event = list.find((mic) => mic.id === row.open_mic_id);
           const eventDate = event?.date ?? '';
+          const stageName = profile?.stage_name?.trim() || row.stage_name;
           const current = summaryByIdentity.get(identityKey);
           if (current) {
             current.totalAppearances += 1;
-            current.appearances.push({ id: row.open_mic_id, title: event?.title ?? 'Open Mic', openMicNumber: openMicNumbersForHistory.get(row.open_mic_id), appearanceNumber: 0, venue: event?.venue ?? 'Lokasi tidak tersedia', location: event?.location ?? '', date: eventDate, stageName: row.stage_name, community: row.community });
+            current.appearances.push({ id: row.open_mic_id, title: event?.title ?? 'Open Mic', openMicNumber: openMicNumbersForHistory.get(row.open_mic_id), appearanceNumber: 0, venue: event?.venue ?? 'Lokasi tidak tersedia', location: event?.location ?? '', date: eventDate, stageName, community: row.community });
             if (eventDate > current.latestDate) {
               current.latestDate = eventDate;
               current.community = row.community;
               if (!profile) {
-                  current.fullName = row.stage_name;
-                  current.stageName = row.stage_name;
+                  current.fullName = stageName;
+                  current.stageName = stageName;
                   current.instagram = row.instagram;
               }
             }
@@ -314,11 +339,11 @@ export function OpenMicPage({ router }: { router: Router }) {
             id: identityKey,
             slug: profile?.slug ?? null,
             fullName: profile?.full_name ?? row.stage_name,
-            stageName: profile?.stage_name ?? row.stage_name,
+            stageName,
             instagram: profile?.instagram_url ?? row.instagram,
             community: row.community,
             totalAppearances: 1,
-            appearances: [{ id: row.open_mic_id, title: event?.title ?? 'Open Mic', openMicNumber: openMicNumbersForHistory.get(row.open_mic_id), appearanceNumber: 0, venue: event?.venue ?? 'Lokasi tidak tersedia', location: event?.location ?? '', date: eventDate, stageName: row.stage_name, community: row.community }],
+            appearances: [{ id: row.open_mic_id, title: event?.title ?? 'Open Mic', openMicNumber: openMicNumbersForHistory.get(row.open_mic_id), appearanceNumber: 0, venue: event?.venue ?? 'Lokasi tidak tersedia', location: event?.location ?? '', date: eventDate, stageName, community: row.community }],
             latestDate: eventDate,
           });
         });
@@ -471,7 +496,7 @@ export function OpenMicPage({ router }: { router: Router }) {
             <h4 className="font-extrabold text-slate-900">Riwayat Pengalamanku</h4>
             <p className="mt-0.5">Pilih tab ini untuk melihat pengalaman Open Mic dan MC. Penampilan Open Mic internal tercatat dari kehadiran yang dikonfirmasi, sedangkan pengajuan Open Mic eksternal dan pengalaman MC ditampilkan setelah disetujui Admin.</p>
             <ul className="mt-2 space-y-1.5">
-              <li><strong className="text-slate-800">Open Mic Internal:</strong> penampilan di acara Standupindo Cilegon tercatat berdasarkan pendaftaran yang kehadirannya dikonfirmasi sebagai hadir.</li>
+              <li><strong className="text-slate-800">Open Mic Internal:</strong> penampilan di acara Standupindo Serang tercatat berdasarkan pendaftaran yang kehadirannya dikonfirmasi sebagai hadir.</li>
               <li><strong className="text-slate-800">Open Mic Eksternal:</strong> kirim riwayat acara komunitas atau penyelenggara lain beserta bukti penampilan. Setelah disetujui Admin, riwayat masuk ke kategori eksternal. Data ini tidak masuk ke Evaluator, skor, atau peringkat.</li>
               <li><strong className="text-slate-800">MC Internal:</strong> ajukan pengalaman MC dengan memilih Open Mic internal yang telah selesai. Riwayat MC dicatat terpisah dari penampilan sebagai komika.</li>
               <li><strong className="text-slate-800">MC Eksternal:</strong> isi detail acara dan unggah bukti dokumentasi untuk diajukan kepada Admin. Jika Anda juga tampil sebagai komika, centang pilihan tersebut agar riwayat penampilan diajukan secara terpisah.</li>
@@ -517,7 +542,7 @@ export function OpenMicPage({ router }: { router: Router }) {
               onClick={() => router.navigate('/member/open-mic-history?add=1')}
               aria-label="Tambahkan riwayat"
               title="Tambahkan riwayat"
-              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-[0_8px_18px_rgba(29,94,219,0.3)] transition hover:bg-blue-700 active:scale-95"
+              className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-600 text-white shadow-[0_8px_18px_rgba(219,29,48,0.3)] transition hover:bg-blue-700 active:scale-95"
             >
               <Plus className="h-5 w-5" />
             </button>
@@ -604,7 +629,7 @@ export function OpenMicPage({ router }: { router: Router }) {
             <div className="grid gap-2.5 sm:grid-cols-2">
               {matchingPerformers.map((performer) => <div key={performer.id} className="space-y-2">
                 <div className="relative">
-                  <button type="button" onClick={() => setSelectedPerformerId((current) => current === performer.id ? null : performer.id)} aria-expanded={selectedPerformerId === performer.id} className={`block w-full min-w-0 rounded-xl border px-3.5 py-3 text-left shadow-sm transition ${selectedPerformerId === performer.id ? 'border-blue-500 bg-[#EFF6FF] ring-2 ring-blue-200' : 'border-slate-300 bg-white hover:border-blue-400 hover:bg-slate-50'}`}>
+                  <button type="button" onClick={() => setSelectedPerformerId((current) => current === performer.id ? null : performer.id)} aria-expanded={selectedPerformerId === performer.id} className={`block w-full min-w-0 rounded-xl border px-3.5 py-3 text-left shadow-sm transition ${selectedPerformerId === performer.id ? 'border-blue-500 bg-[#ffeff1] ring-2 ring-blue-200' : 'border-slate-300 bg-white hover:border-blue-400 hover:bg-slate-50'}`}>
                     <div className="flex items-start justify-between gap-3"><div className="min-w-0"><p className="truncate text-base font-extrabold leading-tight text-slate-950">{performer.fullName}</p><div className="mt-1 flex items-baseline gap-2"><span className="shrink-0 text-[10px] font-extrabold uppercase tracking-[0.1em] text-slate-500">Nama Panggung</span><span className="truncate text-sm font-bold text-slate-700">{performer.stageName}</span></div></div><span className="shrink-0 rounded-full bg-blue-600 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-[0.05em] text-white">{performer.totalAppearances}X TAMPIL</span></div>
                     <div className="mt-2 flex flex-wrap gap-x-2 gap-y-1 pr-10 text-[11px] font-semibold text-slate-600"><span>{performer.community ?? 'Komunitas belum dicatat'}</span>{performer.instagram && <><span className="text-slate-300">·</span><span>{formatInstagramHandle(performer.instagram)}</span></>}</div>
                   </button>
@@ -614,7 +639,7 @@ export function OpenMicPage({ router }: { router: Router }) {
                 </div>
                 {selectedPerformerId === performer.id && <div className="rounded-xl border border-blue-200 bg-blue-50/70 p-2.5">
                   <div className="mb-2 flex items-center justify-between gap-2"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.12em] text-slate-600">10 Open Mic terakhir</p><span className="text-xs font-black uppercase tracking-[0.08em] text-blue-700">{performer.totalAppearances} Open Mic sepanjang masa</span></div><span className="text-[10px] font-semibold text-slate-500">{Math.min(performer.totalAppearances, 10)} ditampilkan</span></div>
-                  <div className="space-y-1.5">{performer.appearances.slice(0, 10).map((appearance) => <div key={appearance.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs shadow-sm"><div className="min-w-0"><p className="truncate font-extrabold text-slate-900">{appearance.openMicNumber ? `Open Mic #${appearance.openMicNumber} · ` : ''}{appearance.title}</p><p className="mt-0.5 truncate font-semibold text-slate-600">{appearance.stageName} · {appearance.community ?? 'Komunitas belum dicatat'}</p><p className="mt-1 text-[10px] font-bold text-blue-700">Open Mic ke-{appearance.appearanceNumber} di Standupindo Cilegon</p></div><span className="shrink-0 text-right font-bold leading-5 text-slate-600">{formatDate(appearance.date)}<br />{appearance.venue}</span></div>)}</div>
+                  <div className="space-y-1.5">{performer.appearances.slice(0, 10).map((appearance) => <div key={appearance.id} className="flex items-start justify-between gap-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs shadow-sm"><div className="min-w-0"><p className="truncate font-extrabold text-slate-900">{appearance.openMicNumber ? `Open Mic #${appearance.openMicNumber} · ` : ''}{appearance.title}</p><p className="mt-0.5 truncate font-semibold text-slate-600">{appearance.stageName} · {appearance.community ?? 'Komunitas belum dicatat'}</p><p className="mt-1 text-[10px] font-bold text-blue-700">Open Mic ke-{appearance.appearanceNumber} di Standupindo Serang</p></div><span className="shrink-0 text-right font-bold leading-5 text-slate-600">{formatDate(appearance.date)}<br />{appearance.venue}</span></div>)}</div>
                 </div>}
               </div>)}
             </div>

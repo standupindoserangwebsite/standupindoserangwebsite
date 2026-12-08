@@ -86,16 +86,16 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       : null;
     const otherSources = activeSources.filter((source) => source !== 'ticket-orders');
     const results = await Promise.all(otherSources.map((source) => source === 'open-mic'
-      ? supabase.from('open_mic_registrations').select('id, status, open_mic_id, full_name, registration_id')
+      ? supabase.from('open_mic_registrations').select('id, status, open_mic_id, stage_name, registration_id')
       : source === 'event-participants'
         ? supabase.from('event_participants').select('id, status, event_id, full_name, registration_id')
         : supabase.from('community_applications').select('id, status, full_name')));
     const ticketOrdersResult = ticketOrdersRequest ? await ticketOrdersRequest : null;
     const failedSource = results.find((result) => result.error);
-    if (failedSource?.error || ticketOrdersResult?.error) {
-      const failure = failedSource?.error ?? ticketOrdersResult?.error;
+    const failure = failedSource?.error ?? ticketOrdersResult?.error;
+    if (failure) {
       console.error('Failed to load admin notification sources', failure);
-      setError('Notifikasi gagal dimuat. Coba buka panel lagi atau segarkan halaman.');
+      setError(`Notifikasi gagal dimuat: ${failure.message}`);
       return;
     }
 
@@ -111,7 +111,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       : { data: [], error: null };
     if (eventsError) {
       console.error('Failed to load event names for admin notifications', eventsError);
-      setError('Nama event pada notifikasi gagal dimuat.');
+      setError(`Nama event pada notifikasi gagal dimuat: ${eventsError.message}`);
       return;
     }
     const eventTitles = new Map((events ?? []).map((event) => [event.id, event.title]));
@@ -119,14 +119,14 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
     results.forEach((result, index) => {
       const source = otherSources[index];
       if (source === 'open-mic') {
-        (result.data as { id: string; status: string; open_mic_id: string; full_name: string; registration_id: string }[]).forEach((row) => {
+        (result.data as { id: string; status: string; open_mic_id: string; stage_name: string; registration_id: string }[]).forEach((row) => {
           if (!isAttentionStatus(source, row.status)) return;
           candidates.push({
             notification_key: `${source}:${row.id}`,
             source_type: source,
             source_id: row.id,
             title: 'Pendaftar Open Mic',
-            description: `${row.full_name || row.registration_id} · Status: ${row.status}`,
+            description: `${row.stage_name || row.registration_id} · Status: ${row.status}`,
             target_path: `/admin/pendaftar/${encodeURIComponent(row.open_mic_id)}?notificationRegistrationId=${encodeURIComponent(row.id)}`,
           });
         });
@@ -180,7 +180,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
       });
       if (insertError) {
         console.error('Failed to persist admin notifications', insertError);
-        setError('Notifikasi gagal disimpan. Coba segarkan halaman.');
+        setError(`Notifikasi gagal disimpan: ${insertError.message}`);
         return;
       }
     }
@@ -197,7 +197,7 @@ export function NotificationProvider({ children }: { children: ReactNode }) {
         .range(from, from + pageSize - 1);
       if (inboxError) {
         console.error('Failed to load persisted admin notifications', inboxError);
-        setError('Daftar notifikasi gagal dimuat.');
+        setError(`Daftar notifikasi gagal dimuat: ${inboxError.message}`);
         return;
       }
       const page = (data ?? []) as UserNotificationRow[];

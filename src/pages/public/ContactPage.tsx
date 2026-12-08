@@ -33,7 +33,7 @@ function openYouTube(event: React.MouseEvent<HTMLAnchorElement>, webUrl: string)
   }
 
   event.preventDefault();
-  const nativeUrl = `youtube://www.youtube.com/@standupindocilegon`;
+  const nativeUrl = `youtube://www.youtube.com/@standupindoserang`;
   window.location.href = nativeUrl;
   window.setTimeout(() => {
     if (!document.hidden) window.location.href = webUrl;
@@ -87,8 +87,8 @@ export function ContactPage({ router, settings }: { router: Router; settings: Si
       <PageHeader router={router} title="Kontak & Sosial Media" />
       <div className="container-app py-10 sm:py-12">
         <div className="mx-auto max-w-3xl">
-          <div className="rounded-[30px] border border-slate-200 bg-[radial-gradient(circle_at_top,_rgba(96,165,250,0.12),_transparent_42%),linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-4 shadow-[0_18px_45px_rgba(15,23,42,0.06)] sm:p-6">
-            <div className="rounded-[24px] border border-blue-100 bg-white/90 p-5 text-center shadow-[0_10px_25px_rgba(37,99,235,0.06)]">
+          <div className="rounded-[30px] border border-slate-200 bg-[radial-gradient(circle_at_top,_rgba(250,96,111,0.12),_transparent_42%),linear-gradient(180deg,_#ffffff_0%,_#f8fbff_100%)] p-4 shadow-[0_18px_45px_rgba(42,15,18,0.06)] sm:p-6">
+            <div className="rounded-[24px] border border-blue-100 bg-white/90 p-5 text-center shadow-[0_10px_25px_rgba(235,37,57,0.06)]">
               <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-blue-600">Stay connected</p>
               <h1 className="mt-1 text-2xl font-black tracking-[-0.04em] text-slate-900 sm:text-3xl">Kontak & Sosial Media</h1>
               <p className="mx-auto mt-2 max-w-md text-sm leading-6 text-slate-500">{settings.short_description?.trim() || `Temukan kabar terbaru dan hubungi ${settings.site_name} melalui kanal resmi kami.`}</p>
@@ -104,7 +104,7 @@ export function ContactPage({ router, settings }: { router: Router; settings: Si
                   rel="noopener noreferrer"
                   aria-label={item.ariaLabel}
                   onClick={item.nativeAppUrl ? (event) => openYouTube(event, item.nativeAppUrl as string) : undefined}
-                  className="group flex min-h-[140px] flex-col items-center justify-center rounded-[20px] border border-slate-200 bg-white/90 px-4 py-6 text-center shadow-[0_8px_22px_rgba(15,23,42,0.03)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-[0_12px_24px_rgba(29,94,219,0.08)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
+                  className="group flex min-h-[140px] flex-col items-center justify-center rounded-[20px] border border-slate-200 bg-white/90 px-4 py-6 text-center shadow-[0_8px_22px_rgba(42,15,18,0.03)] transition-all duration-200 hover:-translate-y-1 hover:border-blue-100 hover:shadow-[0_12px_24px_rgba(219,29,48,0.08)] active:scale-[0.98] focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2"
                 >
                   <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-100 to-blue-50 text-blue-700 shadow-inner ring-1 ring-blue-100 transition-colors group-hover:from-blue-200 group-hover:to-blue-100">
                     {item.icon}
@@ -116,7 +116,7 @@ export function ContactPage({ router, settings }: { router: Router; settings: Si
             )}
 
             {settings.address?.trim() && (
-              <div className="mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-[20px] border border-slate-200 bg-white/90 px-4 py-3 text-left shadow-[0_8px_22px_rgba(15,23,42,0.03)]">
+              <div className="mx-auto mt-4 flex max-w-xl items-center gap-3 rounded-[20px] border border-slate-200 bg-white/90 px-4 py-3 text-left shadow-[0_8px_22px_rgba(42,15,18,0.03)]">
                 <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-blue-700 ring-1 ring-blue-100">
                   <MapPin className="h-5 w-5" />
                 </span>

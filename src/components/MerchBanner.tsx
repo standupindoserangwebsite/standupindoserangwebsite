@@ -73,7 +73,7 @@ export function MerchBanner({ imageUrl, title, description, shopUrl, autoDismiss
     <div
       ref={bannerRef}
       style={{ transformOrigin }}
-      className={`relative mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-blue-100 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.12)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${visible ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-1 scale-[0.04] opacity-0'}`}
+      className={`relative mx-auto w-full max-w-xl overflow-hidden rounded-xl border border-blue-100 bg-white shadow-[0_8px_24px_rgba(42,15,18,0.12)] transition-[opacity,transform] duration-300 ease-[cubic-bezier(0.16,1,0.3,1)] motion-reduce:transition-none ${visible ? 'translate-y-0 scale-100 opacity-100' : '-translate-y-1 scale-[0.04] opacity-0'}`}
     >
       <a
         href={safeShopUrl}

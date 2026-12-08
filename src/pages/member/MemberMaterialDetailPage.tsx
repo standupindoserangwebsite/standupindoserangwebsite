@@ -6,7 +6,7 @@ import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
 import { formatDate } from '@/lib/format';
 import { MaterialContentEditor } from '@/components/MaterialContentEditor';
-import { parseMaterialContent, type MaterialContentBlock } from '@/lib/material-content';
+import { parseMaterialContent, sanitizeMaterialRichHtml, type MaterialContentBlock } from '@/lib/material-content';
 import { MemberModal } from '@/components/member/MemberModal';
 import { SlidingTabIndicator } from '@/components/ui/SlidingTabIndicator';
 import { MaterialDurationInput } from '@/components/MaterialDurationInput';
@@ -19,7 +19,9 @@ const RATING_LABELS = ['Cuma Niat', 'Maksa Lucu', 'Berpotensi', 'Mulai Kena', 'L
 
 function renderMaterialBlocks(blocks: MaterialContentBlock[], readingTheme?: ReadingTheme) {
   const isNight = readingTheme === 'dark';
-  return blocks.map((block, blockIndex) => block.type === 'text' ? (
+  return blocks.map((block, blockIndex) => block.type === 'rich-html' ? (
+    <div key={`rich-${blockIndex}`} className="material-rich-content min-w-0 max-w-full overflow-x-auto break-words" dangerouslySetInnerHTML={{ __html: sanitizeMaterialRichHtml(block.html) }} />
+  ) : block.type === 'text' ? (
     <p key={`text-${blockIndex}`} className="whitespace-pre-line break-words">{block.text}</p>
   ) : (
     <div key={`table-${blockIndex}`} className="my-4 w-full max-w-full overflow-hidden rounded-lg border border-slate-300">
@@ -116,8 +118,13 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
       }
       setForm(restoredForm);
     }
-    const { data: nodeData } = await supabase.from('material_nodes').select('*').eq('material_id', id).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
-    setNodes((nodeData as MaterialNode[]) ?? []);
+    const { data: nodeData, error: nodeLoadError } = await supabase.from('material_nodes').select('*').eq('material_id', id).order('sort_order', { ascending: true }).order('created_at', { ascending: true });
+    if (nodeLoadError) {
+      setNodes([]);
+      setError(`Mapping materi gagal dimuat: ${nodeLoadError.message}`);
+    } else {
+      setNodes((nodeData as MaterialNode[]) ?? []);
+    }
     setLoading(false);
   }, [id, rewriteDraftKey, user?.id]);
 
@@ -479,7 +486,7 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
       <div className="container-app py-6 sm:py-8">
         <button type="button" onClick={() => requestLeave(() => router.navigate('/member/materials'))} className="mb-5 inline-flex items-center gap-2 text-sm font-bold text-slate-600 hover:text-blue-700"><ArrowLeft className="h-4 w-4" /> Kembali ke Buku Materi</button>
         <div className="mx-auto max-w-3xl space-y-5">
-          <section className="rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-[0_8px_22px_rgba(37,99,235,0.08)] sm:px-5">
+          <section className="rounded-2xl border border-blue-100 bg-white px-4 py-3 shadow-[0_8px_22px_rgba(235,37,57,0.08)] sm:px-5">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><BookOpen className="h-4 w-4" /></div>
               <div className="min-w-0">
@@ -496,7 +503,7 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
           </section>
           {error && <p className="rounded-xl border border-red-200 bg-red-50 px-4 py-3 text-sm font-semibold text-red-700">{error}</p>}
           {!readingMode && editing ? rewriteForm : (
-            <section className="rounded-[26px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.04)] sm:p-5">
+            <section className="rounded-[26px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(42,15,18,0.04)] sm:p-5">
               <div ref={versionTabsRef} data-sliding-indicator-theme="blue-700" className="relative isolate mb-4 flex gap-2 rounded-xl bg-slate-100 p-1">
                 <SlidingTabIndicator trackRef={versionTabsRef} activeId={tab} className="rounded-lg bg-blue-700 shadow-sm" />
                 <button type="button" role="tab" aria-selected={tab === 'current'} data-sliding-tab="current" onClick={() => setTab('current')} className={`relative z-10 flex-1 rounded-lg px-3 py-2 text-sm font-bold ${tab === 'current' ? 'bg-transparent text-white shadow-none' : 'text-slate-500'}`}>Versi Sekarang</button>
@@ -535,7 +542,7 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
             </div>
             <textarea id="material-personal-note" className="input-field mt-1.5 !min-h-[76px] !py-2.5 text-sm" placeholder="Catatan pribadi kamu..." value={form.personal_note} onChange={(event) => setForm({ ...form, personal_note: event.target.value })} />
           </section>
-          <section ref={mappingSectionRef} className={`${mappingFullscreen ? 'fixed inset-x-0 bottom-[4.5rem] top-14 z-30 flex flex-col overflow-hidden rounded-none p-3 sm:bottom-0 sm:top-16 sm:p-5' : 'scroll-mt-20 rounded-[26px] p-4 pt-7 sm:scroll-mt-24 sm:p-5 sm:pt-8'} border border-slate-200 bg-white shadow-[0_10px_28px_rgba(15,23,42,0.04)]`}>
+          <section ref={mappingSectionRef} className={`${mappingFullscreen ? 'fixed inset-x-0 bottom-[4.5rem] top-14 z-30 flex flex-col overflow-hidden rounded-none p-3 sm:bottom-0 sm:top-16 sm:p-5' : 'scroll-mt-20 rounded-[26px] p-4 pt-7 sm:scroll-mt-24 sm:p-5 sm:pt-8'} border border-slate-200 bg-white shadow-[0_10px_28px_rgba(42,15,18,0.04)]`}>
             <div className="flex shrink-0 items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700">Struktur Materi</p><h2 className="mt-1 text-base font-extrabold text-slate-900">Mapping Materi</h2></div><div className="flex items-center gap-2"><button type="button" onClick={toggleMappingFullscreen} className="btn-secondary !px-3 !py-2 text-xs" aria-label={mappingFullscreen ? 'Tutup layar penuh' : 'Buka layar penuh'}>{mappingFullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}{mappingFullscreen ? 'Tutup' : 'Layar Penuh'}</button><button type="button" onClick={() => resetNodeForm()} className="btn-secondary !px-3 !py-2 text-xs"><Plus className="h-4 w-4" /> Node</button></div></div>
             {nodes.length === 0 && !editingNodeId && <p className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">Belum ada node. Tambahkan premis, setup, punchline, atau ide pertama.</p>}
             <div
@@ -604,7 +611,7 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
           <div className="flex items-center gap-2 text-xs text-slate-400"><Clock3 className="h-3.5 w-3.5" /> Perubahan tersimpan hanya untuk akun kamu.</div>
         </div>
       </div>
-      {editing && <button type="button" onClick={() => editFormRef.current?.requestSubmit()} disabled={saving} className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-blue-700 text-white shadow-[0_4px_14px_rgba(29,78,216,0.3)] transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:bottom-6 sm:right-6" aria-label={saving ? 'Menyimpan rewrite' : 'Simpan rewrite'} title={saving ? 'Menyimpan...' : 'Simpan rewrite'}><Save className="h-4 w-4" /></button>}
+      {editing && <button type="button" onClick={() => editFormRef.current?.requestSubmit()} disabled={saving} className="fixed bottom-[calc(5.5rem+env(safe-area-inset-bottom))] right-4 z-40 inline-flex h-11 w-11 items-center justify-center rounded-full bg-blue-700 text-white shadow-[0_4px_14px_rgba(216,29,48,0.3)] transition hover:bg-blue-800 disabled:cursor-wait disabled:opacity-70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:bottom-6 sm:right-6" aria-label={saving ? 'Menyimpan rewrite' : 'Simpan rewrite'} title={saving ? 'Menyimpan...' : 'Simpan rewrite'}><Save className="h-4 w-4" /></button>}
       <MemberModal
         open={readingMode}
         onClose={closeReadingMode}
@@ -646,8 +653,10 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
               <h3 className={`mt-1 text-base font-bold leading-snug ${darkReadingTheme ? 'text-slate-100' : 'text-slate-900'}`}>{material.title}</h3>
               <p className={`mt-1 text-xs ${darkReadingTheme ? 'text-slate-400' : 'text-slate-500'}`}>{material.theme} · {formatEstimatedDuration(material.estimated_duration)}</p>
             </header>
-            <div className={`space-y-4 px-4 py-5 font-serif text-[16px] leading-8 ${darkReadingTheme ? 'text-slate-200' : 'text-slate-700'}`}>
-              {readingBlocks.length === 0 ? <p>Belum ada isi materi.</p> : readingBlocks.map((block, blockIndex) => block.type === 'text' ? (
+            <div className={`material-reading-copy space-y-3 px-4 py-5 font-serif text-[16px] leading-7 ${darkReadingTheme ? 'text-slate-200' : 'text-slate-700'}`}>
+              {readingBlocks.length === 0 ? <p>Belum ada isi materi.</p> : readingBlocks.map((block, blockIndex) => block.type === 'rich-html' ? (
+                <div key={`rich-${blockIndex}`} className="material-rich-content min-w-0 max-w-full overflow-x-auto break-words" dangerouslySetInnerHTML={{ __html: sanitizeMaterialRichHtml(block.html) }} />
+              ) : block.type === 'text' ? (
                 <p key={`text-${blockIndex}`} className="whitespace-pre-line break-words">{block.text || 'Belum ada isi materi.'}</p>
               ) : (
                 <div key={`table-${blockIndex}`} className={`overflow-x-auto rounded-lg border ${darkReadingTheme ? 'border-slate-700' : 'border-slate-200'}`}>

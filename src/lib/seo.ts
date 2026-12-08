@@ -1,5 +1,4 @@
-const SITE_ORIGIN = 'https://www.standupindocilegon.id';
-const DEFAULT_IMAGE = '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png';
+const DEFAULT_IMAGE = '/assets/images/Standupindo%20Serang%20Logo.png';
 
 type PageMetadata = {
   path: string;
@@ -33,10 +32,10 @@ export function seoDescription(value: string | null | undefined, fallback: strin
   return `${shortened.slice(0, lastSpace > 100 ? lastSpace : 157).trimEnd()}...`;
 }
 
-export function setPageMetadata({ path, title, description, image, siteName = 'Standupindo Cilegon' }: PageMetadata) {
+export function setPageMetadata({ path, title, description, image, siteName = 'Standupindo Serang' }: PageMetadata) {
   const canonicalPath = path.startsWith('/') ? path : '/';
-  const canonicalUrl = new URL(canonicalPath, SITE_ORIGIN).toString();
-  const imageUrl = new URL(image || DEFAULT_IMAGE, SITE_ORIGIN).toString();
+  const canonicalUrl = new URL(canonicalPath, window.location.origin).toString();
+  const imageUrl = new URL(image || DEFAULT_IMAGE, window.location.origin).toString();
   document.title = title;
 
   setMeta('name', 'description', description);

@@ -13,7 +13,7 @@ export function NoSmokeAreaNotice({ detail = false, context = 'event', compact =
   const coordinatorLabel = context === 'open-mic' ? 'Open Mic' : 'Acara';
 
   return detail ? (
-    <div className="relative overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3.5 text-white shadow-[0_10px_24px_rgba(15,23,42,0.2)] sm:px-5">
+    <div className="relative overflow-hidden rounded-2xl border border-slate-700 bg-slate-950 px-4 py-3.5 text-white shadow-[0_10px_24px_rgba(42,15,18,0.2)] sm:px-5">
       <span className="pointer-events-none absolute -right-5 -top-6 h-20 w-20 rounded-full border-[10px] border-amber-400/20" />
       <div className="relative flex items-start gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400 text-slate-950 shadow-sm"><AlertTriangle className="h-5 w-5" /></span>

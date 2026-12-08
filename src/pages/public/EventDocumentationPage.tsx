@@ -14,7 +14,7 @@ interface EventDocumentationPageProps {
 }
 
 const MAX_DOCUMENTATION_PHOTOS = 15;
-const FALLBACK_LOGO = '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png';
+const FALLBACK_LOGO = '/assets/images/Standupindo%20Serang%20Logo.png';
 const HERO_MOTION_TARGETS = [
   'scale(1.1) translate3d(-1%, 0.8%, 0)',
   'scale(1.045) translate3d(1%, 0, 0)',
@@ -61,8 +61,8 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
           if (publishedEvent) {
             setPageMetadata({
               path: `/event/${encodeURIComponent(publishedEvent.slug)}/dokumentasi`,
-              title: `Dokumentasi ${publishedEvent.title} | Standupindo Cilegon`,
-              description: seoDescription(publishedEvent.description, `Foto dan dokumentasi panggung ${publishedEvent.title} bersama Standupindo Cilegon.`),
+              title: `Dokumentasi ${publishedEvent.title} | Standupindo Serang`,
+              description: seoDescription(publishedEvent.description, `Foto dan dokumentasi panggung ${publishedEvent.title} bersama Standupindo Serang.`),
               image: publishedEvent.poster,
             });
           }
@@ -255,10 +255,10 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
     ? availablePhotos[(lightboxPhotoIndex + 1) % availablePhotos.length]
     : undefined;
   return (
-    <div className="min-h-screen overflow-hidden bg-[#030712] text-white">
+    <div className="min-h-screen overflow-hidden bg-[#120304] text-white">
       <section className="relative isolate flex min-h-[min(780px,88svh)] flex-col justify-between overflow-hidden border-b border-white/10">
         {heroImage && (
-          <div className="absolute inset-0 z-0 overflow-hidden bg-[#030712]">
+          <div className="absolute inset-0 z-0 overflow-hidden bg-[#120304]">
             <div
               className="event-documentation-hero-motion absolute inset-[-5%]"
               style={{ transform: HERO_MOTION_TARGETS[heroMotion] }}
@@ -285,8 +285,8 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
             </div>
           </div>
         )}
-        <div className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(2,6,23,0.06)_0%,rgba(2,6,23,0.04)_42%,rgba(3,7,18,0.58)_100%)]" />
-        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#030712]/25 via-[#030712]/10 to-transparent" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-[linear-gradient(180deg,rgba(23,2,4,0.06)_0%,rgba(23,2,4,0.04)_42%,rgba(18,3,4,0.58)_100%)]" />
+        <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#120304]/25 via-[#120304]/10 to-transparent" />
 
         <header className="relative z-20 mx-auto flex w-full max-w-7xl items-center gap-3 px-4 pb-4 pt-[calc(1rem+env(safe-area-inset-top))] sm:px-8 sm:pt-8">
           <button
@@ -303,7 +303,7 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
             </span>
             <span className="flex min-w-0 flex-col text-left leading-tight">
               <span className="max-w-[14rem] truncate text-xs font-black tracking-wide text-white sm:text-sm">{settings.site_short_name}</span>
-              <span className="text-xs font-extrabold tracking-wide text-blue-300">CILEGON</span>
+              <span className="text-xs font-extrabold tracking-wide text-blue-300">SERANG</span>
             </span>
           </div>
         </header>
@@ -358,7 +358,7 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
                     type="button"
                     onClick={() => setLightboxIndex(index)}
                     aria-label={`Buka ${index === 0 && event.poster === photo ? 'poster' : `foto dokumentasi ${index + 1}`} dalam layar penuh`}
-                    className="group block w-full overflow-hidden rounded-lg border border-blue-300/20 bg-white/[0.03] shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition hover:border-blue-300/60 hover:shadow-[0_12px_30px_rgba(37,99,235,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
+                    className="group block w-full overflow-hidden rounded-lg border border-blue-300/20 bg-white/[0.03] shadow-[0_8px_24px_rgba(0,0,0,0.25)] transition hover:border-blue-300/60 hover:shadow-[0_12px_30px_rgba(235,37,57,0.15)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400"
                   >
                     <img
                       src={photo}

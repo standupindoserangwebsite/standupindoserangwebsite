@@ -1,4 +1,4 @@
-import { isStandupindoCilegonOrganizer } from '@/lib/format';
+import { isStandupindoOrganizer } from '@/lib/format';
 
 export interface RecapOpenMic {
   id: string;
@@ -232,7 +232,7 @@ export function buildKomikaYearRecap(sources: RecapSources, year: number, today:
   const officialKeys = new Set([...officialById.values()].map((item) => eventKey(item.date, item.title, item.location || item.venue)));
   const externalExperienceByKey = new Map<string, RecapStageExperience>();
   for (const item of yearExperiences) {
-    if (isStandupindoCilegonOrganizer(item.organizer)) continue;
+    if (isStandupindoOrganizer(item.organizer)) continue;
     const key = eventKey(item.event_date, item.event_name, item.city);
     const matchingOfficialEvents = [...officialById.entries()]
       .filter(([, event]) => matchesOfficialExperience(item, event));
@@ -357,7 +357,7 @@ function leaderboardActivitySources(sources: RecapSources): RecapSources {
   return {
     ...sources,
     history: sources.history.filter((item) => historyType(item) === 'performance'),
-    experiences: sources.experiences.filter((item) => !isStandupindoCilegonOrganizer(item.organizer)),
+    experiences: sources.experiences.filter((item) => !isStandupindoOrganizer(item.organizer)),
   };
 }
 

@@ -20,6 +20,19 @@ interface PaymentSnapshot {
   note: string | null;
 }
 
+async function getEdgeFunctionErrorMessage(error: { message: string; context?: Response } | null | undefined) {
+  if (!error) return null;
+  if (error.context && typeof error.context.json === 'function') {
+    try {
+      const payload = await error.context.clone().json() as { error?: unknown };
+      if (typeof payload.error === 'string' && payload.error.trim()) return payload.error;
+    } catch {
+      return error.message;
+    }
+  }
+  return error.message;
+}
+
 function PaymentInstructions({ method, totalPrice }: { method: PaymentSnapshot; totalPrice: number }) {
   const qrisPath = method.qris_storage_path;
   const hasBankTransfer = Boolean(method.bank_name || method.account_number);
@@ -297,12 +310,12 @@ function PriceBreakdown({ quote }: { quote: PriceQuote | null }) {
           {feeLines.map((fee, index) => <div key={`${fee.label}-${index}`} className="mt-3 flex items-center justify-between gap-3 text-slate-600"><span>{fee.label}</span><span className="font-medium text-slate-800">{formatPrice(fee.amount)}</span></div>)}
         </div>
       </div>
-      <div className="flex items-center justify-between gap-2 border-t border-[#d8e2f0] bg-[#f1f5fb] px-3 py-3.5 sm:gap-4 sm:px-4 sm:py-4">
+      <div className="flex items-center justify-between gap-2 border-t border-[#f0d8da] bg-[#fbf1f2] px-3 py-3.5 sm:gap-4 sm:px-4 sm:py-4">
         <div className="min-w-0">
           <p className="text-xs font-bold uppercase tracking-wide text-slate-700">Total Pembayaran</p>
           <p className="mt-0.5 text-[10px] leading-4 text-slate-500 sm:text-[11px]">Sudah termasuk biaya yang berlaku</p>
         </div>
-        <span className="shrink-0 whitespace-nowrap text-lg font-black tracking-tight text-[#23447f] sm:text-xl">{formatPrice(quote.total_price)}</span>
+        <span className="shrink-0 whitespace-nowrap text-lg font-black tracking-tight text-[#7f232c] sm:text-xl">{formatPrice(quote.total_price)}</span>
       </div>
     </div>
   );
@@ -439,7 +452,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
       if (!active) return;
       setCheckingMidtransStatus(false);
       if (statusError || data?.error || !data?.order) {
-        setError(statusError?.message ?? data?.error ?? 'Status pembayaran belum dapat dimuat.');
+        setError(await getEdgeFunctionErrorMessage(statusError) ?? data?.error ?? 'Status pembayaran belum dapat dimuat.');
         return;
       }
       if (data.order.event_id !== event.id || data.order.ticket_id !== ticket.id) {
@@ -761,7 +774,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
         body: { action: 'create-midtrans-transaction', order_id: order.id, whatsapp: form.whatsapp },
       });
       if (invokeError || data?.error || !data?.redirect_url) {
-        setError(invokeError?.message ?? data?.error ?? 'Checkout Midtrans belum dapat dibuat. Coba lagi sebelum batas pembayaran berakhir.');
+        setError(await getEdgeFunctionErrorMessage(invokeError) ?? data?.error ?? 'Checkout Midtrans belum dapat dibuat. Coba lagi sebelum batas pembayaran berakhir.');
         return;
       }
       const checkoutUrl = new URL(data.redirect_url);
@@ -798,7 +811,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
     });
     setCheckingMidtransStatus(false);
     if (statusError || data?.error || !data?.order) {
-      setError(statusError?.message ?? data?.error ?? 'Status pembayaran belum dapat dimuat.');
+      setError(await getEdgeFunctionErrorMessage(statusError) ?? data?.error ?? 'Status pembayaran belum dapat dimuat.');
       return;
     }
     if (data.order.event_id !== event?.id || data.order.ticket_id !== ticket?.id) {
@@ -1032,6 +1045,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
       );
     }
     const canContinuePayment = paymentStatus === 'Draft Pembayaran' || paymentStatus === 'Menunggu Pembayaran';
+    const isWaitingForVerification = paymentStatus === 'Menunggu Verifikasi';
     return (
       <div className="animate-fade-in">
         <PageHeader router={router} title="Pesanan Tersimpan" subtitle={event.title} />
@@ -1052,8 +1066,8 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
                 </button>
               </div>
               <div className="mt-4 flex items-center gap-2 border-t border-slate-100 pt-3 text-sm font-semibold">
-                <CheckCircle2 className={`h-5 w-5 ${paymentStatus === 'Lunas' ? 'text-emerald-600' : 'text-blue-600'}`} />
-                <span className={paymentStatus === 'Lunas' ? 'text-emerald-700' : 'text-blue-800'}>{paymentStatus === 'Lunas' ? 'Pembayaran terverifikasi' : savedOrder?.payment_channel === 'midtrans' ? 'Menunggu konfirmasi Midtrans' : canContinuePayment ? 'Menunggu bukti pembayaran' : 'Menunggu verifikasi pembayaran'}</span>
+                <CheckCircle2 className={`h-5 w-5 ${paymentStatus === 'Lunas' ? 'text-emerald-600' : isWaitingForVerification ? 'text-amber-600' : 'text-blue-600'}`} />
+                <span className={paymentStatus === 'Lunas' ? 'text-emerald-700' : isWaitingForVerification ? 'text-amber-800' : 'text-blue-800'}>{paymentStatus === 'Lunas' ? 'Pembayaran terverifikasi' : savedOrder?.payment_channel === 'midtrans' ? 'Menunggu konfirmasi Midtrans' : canContinuePayment ? 'Menunggu bukti pembayaran' : 'Menunggu verifikasi pembayaran'}</span>
               </div>
             </div>
             {savedOrder?.payment_channel === 'midtrans' && paymentStatus !== 'Lunas' && <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm text-blue-900">
@@ -1076,7 +1090,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
               {error && <p className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{error}</p>}
               <button type="submit" disabled={uploadingProof} className="btn-primary w-full">{uploadingProof ? 'Mengirim bukti...' : <><Upload className="h-4 w-4" /> Kirim Bukti Pembayaran</>}</button>
             </form>}
-            {paymentStatus === 'Menunggu Verifikasi' && <div className="space-y-3 rounded-xl border border-blue-200 bg-blue-50 p-4 text-sm font-semibold text-blue-800">
+            {isWaitingForVerification && <div className="space-y-3 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm font-semibold text-amber-900">
               <p>Bukti pembayaran diterima. Order sudah masuk ke Admin Tiket untuk diverifikasi.</p>
             </div>}
             {paymentStatus === 'Lunas' && <div className="space-y-3 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-sm font-semibold text-emerald-800"><p>Order telah disetujui dan lunas.</p><button type="button" onClick={() => router.navigate('/tiket')} className="btn-primary w-full">Buka Tiket Saya</button></div>}
@@ -1145,7 +1159,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
                 <img src={event.poster} alt={`Poster ${event.title}`} className="w-24 shrink-0 self-stretch rounded-xl bg-white object-contain ring-1 ring-slate-200 sm:w-28" />
               ) : (
                 <span className="flex w-24 shrink-0 items-center justify-center self-stretch overflow-hidden rounded-xl bg-white ring-1 ring-blue-100 sm:w-28">
-                  <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt="Logo Standupindo Cilegon" className="h-9 w-9 object-contain" />
+                  <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="Logo Standupindo Serang" className="h-9 w-9 object-contain" />
                 </span>
               )}
               <div className="min-w-0 flex-1">
@@ -1207,7 +1221,7 @@ export function TicketOrderPage({ router, slug, ticketId }: Props) {
               <label className="label-field" htmlFor="ticket-voucher-code">Kode Voucher (Opsional)</label>
               <div className="flex min-w-0 items-stretch gap-2">
                 <input id="ticket-voucher-code" disabled={Boolean(savedOrder)} value={voucherCode} onChange={(input) => updateVoucherCode(input.target.value)} onKeyDown={(input) => { if (input.key === 'Enter') { input.preventDefault(); void applyVoucher(); } }} className="input-field min-w-0 flex-1 font-mono font-semibold uppercase" autoComplete="off" placeholder="Masukkan Kode Voucher" />
-                <button type="button" onClick={() => void applyVoucher()} disabled={Boolean(savedOrder) || voucherLoading || !buyerInfoReady} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#1028ff] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 sm:px-5">
+                <button type="button" onClick={() => void applyVoucher()} disabled={Boolean(savedOrder) || voucherLoading || !buyerInfoReady} className="inline-flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-xl bg-[#ff1028] px-4 text-sm font-bold text-white shadow-sm transition hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-400 focus:ring-offset-2 active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-70 sm:px-5">
                   {voucherLoading ? <><LoaderCircle className="h-4 w-4 animate-spin" /> Memeriksa</> : <>Pakai <ArrowRight className="h-4 w-4" /></>}
                 </button>
               </div>

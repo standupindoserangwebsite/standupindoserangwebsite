@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ArrowLeftRight, CircleHelp, ClipboardCheck, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
+import { ArrowLeftRight, BookOpen, CircleHelp, ClipboardCheck, History, KeyRound, LogOut, ShieldCheck } from 'lucide-react';
 import type { LucideIcon } from 'lucide-react';
 import type { Router } from '@/lib/router';
 import { PageHeader } from '@/components/PageHeader';
@@ -23,6 +23,8 @@ export function MemberMorePage({ router }: { router: Router }) {
 
   const items: Array<{ label: string; description?: string; icon: LucideIcon; onClick: () => void }> = [
     ...(isEvaluator ? [{ label: 'Evaluator', icon: ClipboardCheck, onClick: () => router.navigate('/evaluator') }] : []),
+    { label: 'Buku Materi', description: 'Simpan dan kembangkan materi stand-up kamu', icon: BookOpen, onClick: () => router.navigate('/member/materials') },
+    { label: 'Riwayat Open Mic', description: 'Lihat dan kirim riwayat penampilan', icon: History, onClick: () => router.navigate('/member/open-mic-history') },
     { label: 'Akun', icon: KeyRound, onClick: () => router.navigate('/member/settings') },
     { label: 'Peran', icon: ShieldCheck, onClick: () => router.navigate('/member/roles') },
     { label: 'Bantuan', icon: CircleHelp, onClick: () => router.navigate('/member/help') },
@@ -34,7 +36,7 @@ export function MemberMorePage({ router }: { router: Router }) {
 
       <div className="container-app py-6 sm:py-8">
         <div className="mx-auto max-w-2xl space-y-4">
-          <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.04)] sm:p-5">
+          <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(42,15,18,0.04)] sm:p-5">
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-blue-600">Member Area</p>
@@ -56,7 +58,7 @@ export function MemberMorePage({ router }: { router: Router }) {
                   onClick={item.onClick}
                   aria-label={item.label}
                   title={item.label}
-                  className="group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-[0_8px_22px_rgba(15,23,42,0.03)] transition hover:border-blue-200 hover:bg-blue-50 active:scale-[0.99]"
+                  className="group flex min-h-16 w-full items-center gap-3 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-left shadow-[0_8px_22px_rgba(42,15,18,0.03)] transition hover:border-blue-200 hover:bg-blue-50 active:scale-[0.99]"
                 >
                   <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700 ring-1 ring-blue-100 transition group-hover:bg-white">
                     <Icon className="h-5 w-5" />
@@ -96,7 +98,7 @@ export function MemberMorePage({ router }: { router: Router }) {
         titleEyebrow="Akun member"
         ariaLabel="Konfirmasi keluar akun"
         size="sm"
-        panelClassName="!max-w-[26rem] !rounded-[1.75rem] !border-blue-700 !shadow-[0_28px_80px_rgba(15,23,42,0.28)]"
+        panelClassName="!max-w-[26rem] !rounded-[1.75rem] !border-blue-700 !shadow-[0_28px_80px_rgba(42,15,18,0.28)]"
       >
         <div className="space-y-5 pb-1 pt-1">
           <div className="flex items-center gap-3.5 rounded-2xl border border-slate-100 bg-slate-50/80 p-3.5 sm:p-4">

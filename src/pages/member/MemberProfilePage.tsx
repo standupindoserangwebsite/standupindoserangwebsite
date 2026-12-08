@@ -10,18 +10,34 @@ import { ImageLightbox } from '@/components/ui/ImageLightbox';
 import { SocialIconButton } from '@/components/ui/SocialIconButton';
 import { StatusBanner } from '@/components/ui/StatusBanner';
 import { safeExternalUrl } from '@/lib/format';
+import { loadMemberKomikaProfile } from '@/lib/member-profile';
 import { MemberStageExperienceModal } from '@/pages/member/MemberStageExperienceModal';
 import { MemberStageJourneySummary } from '@/pages/member/MemberStageJourneySummary';
 
 const BIO_MAX_LENGTH = 500;
 
 function handleValue(value: string, prefix: string): string {
+  if (prefix === 'youtube') {
+    let path = value.trim();
+    const youtubeUrl = path.match(/^(?:https?:\/\/)?(?:www\.|m\.)?youtube\.com\/(.*)$/i);
+    if (youtubeUrl) path = youtubeUrl[1];
+    path = path.split(/[?#]/, 1)[0].replace(/^\/+|\/+$/g, '');
+    const segments = path.split('/').filter(Boolean);
+    if (segments[0]?.startsWith('@')) return segments[0];
+    if (/^(channel|c|user)$/i.test(segments[0] ?? '')) return segments.slice(0, 2).join('/');
+    return segments[0] ?? '';
+  }
   return value.trim().replace(new RegExp(`^https?://(www\\.)?${prefix}\\.com/`, 'i'), '').replace(/^@/, '').replace(/\/.*$/, '').replace(/\s/g, '');
 }
 
 function profileUrl(value: string, prefix: string): string | null {
   const handle = handleValue(value, prefix);
-  return handle ? `https://${prefix}.com/${prefix === 'tiktok' ? '@' : ''}${handle}` : null;
+  if (!handle) return null;
+  if (prefix === 'youtube') {
+    const channelPath = /^UC[\w-]{22}$/i.test(handle) ? `channel/${handle}` : handle;
+    return `https://www.youtube.com/${channelPath.startsWith('@') || /^(channel|c|user)\//i.test(channelPath) ? channelPath : `@${channelPath}`}`;
+  }
+  return `https://${prefix}.com/${prefix === 'tiktok' ? '@' : ''}${handle}`;
 }
 
 function getKomikaPhotoStoragePath(photoUrl: string): string | null {
@@ -60,15 +76,9 @@ export function MemberProfilePage({ router }: { router: Router }) {
     (async () => {
       setProfileError('');
       try {
-        const { data, error } = await supabase
-          .from('komika')
-          .select('*')
-          .or(`user_id.eq.${user.id},id.eq.${user.id}`)
-          .limit(1)
-          .maybeSingle();
-
+        const { profile: data, error } = await loadMemberKomikaProfile();
         if (error) throw error;
-        const row = data as Komika | null;
+        const row = data;
         setProfile(row);
         if (row) {
           setForm({
@@ -86,7 +96,10 @@ export function MemberProfilePage({ router }: { router: Router }) {
         }
       } catch (error) {
         console.error('Failed to load member profile', error);
-        setProfileError('Data profil gagal dimuat. Silakan coba buka halaman ini lagi.');
+        const message = error && typeof error === 'object' && 'message' in error && typeof error.message === 'string'
+          ? error.message
+          : 'Kesalahan tidak diketahui.';
+        setProfileError(`Data profil gagal dimuat: ${message}`);
       } finally {
         setLoading(false);
       }
@@ -107,13 +120,7 @@ export function MemberProfilePage({ router }: { router: Router }) {
     }
     setSaving(true);
 
-    const { data: komikaRow } = await supabase
-      .from('komika')
-      .select('id')
-      .or(`user_id.eq.${user.id},id.eq.${user.id}`)
-      .maybeSingle();
-
-    const komikaId = komikaRow?.id ?? profile?.id;
+    const komikaId = profile?.id;
     if (!komikaId) {
       setSaving(false);
       window.alert('Profil komika belum terhubung ke akun kamu. Hubungi admin untuk mengaitkan profil member.');
@@ -252,7 +259,7 @@ export function MemberProfilePage({ router }: { router: Router }) {
 
       <div className="container-app py-6 sm:py-8">
         <div className="mx-auto max-w-2xl space-y-5">
-          <div className="rounded-[28px] border border-blue-700 bg-blue-700 p-3 text-white shadow-[0_14px_32px_rgba(11,60,93,0.12)] sm:p-4">
+          <div className="rounded-[28px] border border-blue-700 bg-blue-700 p-3 text-white shadow-[0_14px_32px_rgba(93,74,11,0.12)] sm:p-4">
             <div className="grid grid-cols-[88px_minmax(0,1fr)] items-center gap-3 sm:grid-cols-[96px_minmax(0,1fr)] sm:gap-4">
               <div className={`${editingProfile ? 'overflow-visible' : 'overflow-hidden'} rounded-2xl border border-white/35 bg-white/15 ring-1 ring-white/30`}>
                 {editingProfile ? (
@@ -300,7 +307,7 @@ export function MemberProfilePage({ router }: { router: Router }) {
           />}
 
           {editingProfile ? (
-            <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.04)] sm:p-5">
+            <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(42,15,18,0.04)] sm:p-5">
               <div className="space-y-4">
               <div className="grid gap-4 sm:grid-cols-2">
                 <div>
@@ -356,7 +363,7 @@ export function MemberProfilePage({ router }: { router: Router }) {
 
               <div>
                 <label className="label-field" htmlFor="youtube_url"><span className="inline-flex items-center gap-2"><Youtube className="h-4 w-4 text-red-500" /> YouTube</span></label>
-                <input id="youtube_url" value={handleValue(form.youtube_url, 'youtube')} onChange={(e) => setForm({ ...form, youtube_url: e.target.value.replace(/^@/, '') })} className="input-field" placeholder="username atau channel" />
+                <input id="youtube_url" value={handleValue(form.youtube_url, 'youtube')} onChange={(e) => setForm({ ...form, youtube_url: e.target.value.replace(/^@/, '') })} className="input-field" placeholder="YouTube @handle, ID channel, atau URL" />
               </div>
 
               <button type="button" onClick={handleSave} disabled={saving} className="btn-primary w-full !py-3.5">
@@ -365,7 +372,7 @@ export function MemberProfilePage({ router }: { router: Router }) {
               </div>
             </div>
           ) : (
-            <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(15,23,42,0.04)] sm:p-5">
+            <div className="rounded-[28px] border border-slate-200 bg-white p-4 shadow-[0_10px_28px_rgba(42,15,18,0.04)] sm:p-5">
               <div className="mb-3 flex items-center justify-between gap-3">
                 <div><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700">Informasi akun</p><h3 className="mt-1 text-lg font-extrabold text-slate-950">Detail Profil</h3></div>
                 <UserRound className="h-5 w-5 text-slate-300" />

@@ -303,12 +303,12 @@ export function TicketAccessPage({ router }: { router: Router }) {
 
   return (
     <div className="animate-fade-in" onPointerDown={() => void touchSession()} onKeyDown={() => void touchSession()} onTouchStart={() => void touchSession()}>
-      {session && <header className="sticky top-0 z-30 border-b border-blue-900/40 bg-gradient-to-r from-blue-800 via-blue-700 to-blue-600 text-white shadow-[0_4px_18px_rgba(15,23,42,0.18)]">
+      {session && <header className="sticky top-0 z-30 border-b border-blue-900/40 bg-gradient-to-r from-blue-800 via-blue-700 to-blue-600 text-white shadow-[0_4px_18px_rgba(42,15,18,0.18)]">
         <div className="container-app flex min-h-16 items-center justify-between gap-3 py-2.5 sm:min-h-[4.5rem]">
-          <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-white/40 bg-white p-1 object-contain shadow-sm" />
+          <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="" className="h-10 w-10 shrink-0 rounded-xl border border-white/40 bg-white p-1 object-contain shadow-sm" />
           <div className="mr-auto min-w-0 pl-3 leading-tight">
             <p className="truncate text-sm font-black tracking-wide sm:text-base">STANDUPINDO</p>
-            <p className="text-xs font-extrabold tracking-[0.12em] text-amber-200 sm:text-sm">CILEGON</p>
+            <p className="text-xs font-extrabold tracking-[0.12em] text-amber-200 sm:text-sm">SERANG</p>
           </div>
           <button type="button" onClick={() => void logout()} aria-label="Keluar dari Tiket Saya" title="Keluar" className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-red-200/70 bg-white text-red-600 shadow-sm transition hover:bg-red-50 hover:text-red-700 focus:outline-none focus-visible:ring-2 focus-visible:ring-red-300 focus-visible:ring-offset-2 focus-visible:ring-offset-blue-700">
             <LogOut className="h-5 w-5" />
@@ -316,21 +316,21 @@ export function TicketAccessPage({ router }: { router: Router }) {
         </div>
       </header>}
       <div className={`container-app ${session ? 'bg-slate-200 py-5 pb-safe-nav sm:pt-7 md:pb-7' : 'min-h-screen w-full max-w-none px-0 py-0'}`}>
-        {!session ? <div className="relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#06264b] px-4 py-8 sm:px-6 sm:py-12">
+        {!session ? <div className="relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#4b060d] px-4 py-8 sm:px-6 sm:py-12">
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,#0c3a6b_0%,#082c53_48%,#041a35_100%)]" />
           <div aria-hidden="true" className="pointer-events-none absolute -left-[12%] -top-[8%] h-[44%] w-[56%] -skew-x-[38deg] bg-gradient-to-br from-blue-400/20 via-blue-500/10 to-transparent" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-[18%] -right-[14%] h-[45%] w-[62%] -skew-x-[38deg] bg-gradient-to-tl from-blue-600/40 via-blue-500/15 to-transparent" />
           <div aria-hidden="true" className="pointer-events-none absolute -bottom-[23%] -right-[20%] h-[34%] w-[68%] -skew-x-[38deg] border-t border-blue-400/15 bg-blue-500/10" />
           <div className="relative z-10 flex w-full flex-col items-center">
-            <span className="ticket-access-logo mb-6 h-[4.5rem] w-[4.5rem] rounded-xl shadow-[0_0_28px_rgba(96,165,250,0.4)] sm:mb-7">
-              <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt={settings.site_name} className="relative z-0 h-full w-full rounded-xl bg-white p-1 object-contain shadow-lg" />
+            <span className="ticket-access-logo mb-6 h-[4.5rem] w-[4.5rem] rounded-xl shadow-[0_0_28px_rgba(250,96,111,0.4)] sm:mb-7">
+              <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={settings.site_name} className="relative z-0 h-full w-full rounded-xl bg-white p-1 object-contain shadow-lg" />
             </span>
-            <section className="relative w-full max-w-[580px] overflow-hidden rounded-[22px] bg-gradient-to-br from-white via-[#f8fbff] to-[#edf5ff] px-6 py-7 shadow-[0_24px_60px_rgba(0,10,28,0.35)] sm:rounded-[24px] sm:px-11 sm:py-11">
+            <section className="relative w-full max-w-[580px] overflow-hidden rounded-[22px] bg-gradient-to-br from-white via-[#fff8f9] to-[#ffedef] px-6 py-7 shadow-[0_24px_60px_rgba(28,0,3,0.35)] sm:rounded-[24px] sm:px-11 sm:py-11">
               <div aria-hidden="true" className="pointer-events-none absolute -left-1 top-0 h-[68px] w-[68px] bg-gradient-to-br from-blue-500 to-blue-400 [clip-path:polygon(0_0,100%_0,0_100%)]" />
               <div aria-hidden="true" className="pointer-events-none absolute -bottom-1 -right-1 h-[68px] w-[68px] bg-gradient-to-tl from-blue-600 to-blue-400 [clip-path:polygon(100%_0,100%_100%,0_100%)]" />
               <form onSubmit={(event) => { event.preventDefault(); void login(); }} className="relative space-y-6 sm:space-y-7">
                 <div className="text-center">
-                  <h1 className="text-4xl font-black tracking-tight text-[#0b1f44] sm:text-[52px]">Akses <span className="text-blue-600">Tiket</span></h1>
+                  <h1 className="text-4xl font-black tracking-tight text-[#440b11] sm:text-[52px]">Akses <span className="text-blue-600">Tiket</span></h1>
                   <p className="mx-auto mt-3 max-w-sm text-sm leading-6 text-slate-500 sm:text-base">Masukkan nomor WhatsApp dan kode akses tiketmu.</p>
                 </div>
                 <div>
@@ -348,7 +348,7 @@ export function TicketAccessPage({ router }: { router: Router }) {
                   </div>
                 </div>
                 {error && <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3.5 py-3 text-sm font-semibold leading-5 text-red-700">{error}</p>}
-                <button type="submit" disabled={loading} className="group inline-flex min-h-[60px] w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-4 text-base font-extrabold text-white shadow-[0_12px_24px_rgba(37,99,235,0.25)] transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:text-lg">
+                <button type="submit" disabled={loading} className="group inline-flex min-h-[60px] w-full items-center justify-center gap-4 rounded-2xl bg-gradient-to-r from-blue-600 to-blue-500 px-5 py-4 text-base font-extrabold text-white shadow-[0_12px_24px_rgba(235,37,57,0.25)] transition hover:from-blue-700 hover:to-blue-600 focus:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2 disabled:cursor-wait disabled:opacity-60 sm:text-lg">
                   {loading ? 'Memeriksa tiket...' : <>Lihat Tiket <ArrowRight className="h-6 w-6 transition-transform group-hover:translate-x-1" /></>}
                 </button>
               </form>
@@ -376,7 +376,7 @@ export function TicketAccessPage({ router }: { router: Router }) {
           {session.orders.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-8 text-center text-sm text-slate-500">Belum ada order lunas dengan Kode Akses ini.</div> : visibleOrders.map((order) => {
             const orderTickets = session.tickets.filter((ticket) => ticket.ticket_order_id === order.id);
             const isExpanded = expandedOrder === order.id;
-            return <section key={order.id} className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-[0_4px_14px_rgba(15,23,42,0.08)]">
+            return <section key={order.id} className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-[0_4px_14px_rgba(42,15,18,0.08)]">
               <button type="button" onClick={() => setExpandedOrder(isExpanded ? null : order.id)} className="flex w-full items-center justify-between gap-3 p-4 text-left sm:p-5"><span className="min-w-0"><span className="block font-mono text-xs font-bold text-blue-700">{order.order_number ?? order.id}</span><span className="mt-1 block truncate font-extrabold text-slate-900">{order.ticket_category} · {order.quantity} tiket</span></span><span className="shrink-0 text-sm font-bold text-slate-500">{isExpanded ? 'Tutup' : 'Lihat tiket'}</span></button>
               {isExpanded && <div className={fullscreenTicketOrder === order.id ? 'fixed inset-x-0 top-16 bottom-[calc(4.625rem+var(--safe-bottom))] z-40 flex flex-col bg-slate-200 sm:top-[4.5rem]' : 'border-t border-slate-100 p-4 sm:p-5'} role="region" aria-label={`Tiket ${order.order_number ?? order.id}`}>
                 <div className={`flex shrink-0 flex-wrap items-center gap-2 ${fullscreenTicketOrder === order.id ? 'border-b border-slate-300 bg-white px-4 py-3 shadow-sm sm:px-6' : 'mb-3'}`}>
@@ -416,7 +416,7 @@ export function TicketAccessPage({ router }: { router: Router }) {
                 }} className={`flex snap-x snap-mandatory overflow-x-auto overscroll-x-contain [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${fullscreenTicketOrder === order.id ? 'min-h-0 flex-1' : 'gap-3 pb-2'}`}>
                   {orderTickets.map((ticket) => <article key={ticket.id} className={`flex shrink-0 snap-center flex-col items-center justify-center gap-4 overflow-y-auto text-center ${fullscreenTicketOrder === order.id ? 'h-full w-full px-4 py-5 sm:px-8' : 'min-h-64 w-full rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:w-[320px]'}`}>
                     <span className={`rounded-full px-3 py-1.5 text-xs font-bold ${ticket.status === 'Sudah Digunakan' ? 'bg-slate-300 text-slate-800' : ticket.status === 'Belum Digunakan' ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>{ticket.status}</span>
-                    <div className="flex max-h-full max-w-full items-center justify-center rounded-2xl border border-slate-300 bg-white p-3 shadow-[0_12px_32px_rgba(15,23,42,0.1)] sm:p-5">
+                    <div className="flex max-h-full max-w-full items-center justify-center rounded-2xl border border-slate-300 bg-white p-3 shadow-[0_12px_32px_rgba(42,15,18,0.1)] sm:p-5">
                       {ticket.qr_token && ticket.status === 'Belum Digunakan' ? <QRCodeSVG value={ticket.qr_token} size={Math.max(180, Math.min(360, window.innerWidth * 0.78, (window.innerHeight - 280) * 0.66))} level="M" includeMargin aria-label={`QR tiket ${ticket.sequence_no}`} /> : ticket.status === 'Sudah Digunakan' ? <CheckCircle2 className="h-20 w-20 text-slate-400" /> : ticket.status === 'Event Dibatalkan' ? <XCircle className="h-20 w-20 text-red-500" /> : <Ticket className="h-20 w-20 text-slate-300" />}
                     </div>
                     {ticket.qr_token && <QRCodeCanvas ref={(node) => { ticketQrCanvases.current[ticket.id] = node; }} value={ticket.qr_token} size={640} level="M" includeMargin className="fixed -left-[10000px] top-0 h-[640px] w-[640px]" aria-hidden="true" />}
@@ -449,7 +449,7 @@ export function TicketAccessPage({ router }: { router: Router }) {
           </section>
           {historyLoading ? <div className="rounded-2xl border border-slate-200 bg-white p-8 text-center text-sm font-medium text-slate-500">Memuat riwayat tiket...</div>
             : historyError ? <div role="alert" className="rounded-xl border border-red-200 bg-red-50 p-4 text-sm font-semibold text-red-700">{historyError}</div>
-              : history?.length ? history.map((order) => <article key={order.id} className="rounded-2xl border border-slate-300 bg-white p-4 shadow-[0_4px_14px_rgba(15,23,42,0.08)] sm:p-5">
+              : history?.length ? history.map((order) => <article key={order.id} className="rounded-2xl border border-slate-300 bg-white p-4 shadow-[0_4px_14px_rgba(42,15,18,0.08)] sm:p-5">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="truncate text-base font-extrabold text-slate-950">{order.event?.title ?? 'Event tidak tersedia'}</p>
@@ -477,7 +477,7 @@ export function TicketAccessPage({ router }: { router: Router }) {
               : purchasedEvents.length ? purchasedEvents.map(({ event, quantity, total, orderCount }) => {
                 const poster = event.poster?.trim() || (event.id === session.event.id ? session.event.poster?.trim() : '');
                 const eventStatus = getEventStatus(event.status, event.date);
-                return <article key={event.id} className="rounded-2xl border border-slate-300 bg-white p-4 shadow-[0_4px_14px_rgba(15,23,42,0.08)] sm:p-5">
+                return <article key={event.id} className="rounded-2xl border border-slate-300 bg-white p-4 shadow-[0_4px_14px_rgba(42,15,18,0.08)] sm:p-5">
                 <div className="flex items-start gap-3">
                   {poster ? <img src={poster} alt={`Poster ${event.title}`} loading="lazy" className="h-20 w-16 shrink-0 rounded-xl border border-slate-200 object-cover sm:h-24 sm:w-[4.5rem]" /> : <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-50 text-blue-700"><CalendarDays className="h-5 w-5" /></span>}
                   <div className="min-w-0 flex-1">

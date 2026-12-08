@@ -71,7 +71,7 @@ BEGIN
     END IF;
 
     NEW.title := selected_open_mic.title;
-    NEW.organizer_name := 'Standupindo Cilegon';
+    NEW.organizer_name := 'Standupindo Serang';
     NEW.event_date := selected_open_mic.date;
     NEW.event_time := selected_open_mic.time;
     NEW.venue := selected_open_mic.venue;

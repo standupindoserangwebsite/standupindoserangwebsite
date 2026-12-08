@@ -27,7 +27,7 @@ SELECT
   'authenticated',
   'authenticated',
   'admin@standupindocilegon.id',
-  crypt('StandupCilegon2026!', gen_salt('bf')),
+  extensions.crypt('StandupCilegon2026!', extensions.gen_salt('bf')),
   now(),
   now(),
   now(),

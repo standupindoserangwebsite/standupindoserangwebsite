@@ -47,7 +47,7 @@ export function AdminFormSelect({ id, value, options, onChange, ariaLabel }: Adm
         <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${open ? 'rotate-180 text-blue-700' : ''}`} />
       </button>
       {open && (
-        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_16px_36px_rgba(15,23,42,0.2)]">
+        <div className="absolute left-0 right-0 top-full z-50 mt-2 overflow-hidden rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_16px_36px_rgba(42,15,18,0.2)]">
           <div role="listbox" aria-label={ariaLabel}>
             {options.map(([optionValue, label]) => {
               const selected = value === optionValue;

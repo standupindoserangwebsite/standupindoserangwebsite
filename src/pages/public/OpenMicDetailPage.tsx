@@ -90,8 +90,8 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
 
         setPageMetadata({
           path: `/open-mic/${encodeURIComponent(m.slug)}`,
-          title: `${m.title} | Open Mic Cilegon | Standupindo Cilegon`,
-          description: seoDescription(m.description, `${m.title}, panggung open mic di ${m.venue}, Cilegon. Lihat jadwal, informasi, dan pendaftaran bersama Standupindo Cilegon.`),
+          title: `${m.title} | Open Mic Serang | Standupindo Serang`,
+          description: seoDescription(m.description, `${m.title}, panggung open mic di ${m.venue}, Kota Serang. Lihat jadwal, informasi, dan pendaftaran bersama Standupindo Serang.`),
           image: m.poster,
         });
       }
@@ -236,7 +236,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
     const community = r.community?.trim();
     return `• ${r.stage_name}${community ? ` (${community})` : ''}`;
   }).join('\n');
-  const shareTitle = `${mic.title} — Standupindo Cilegon`;
+  const shareTitle = `${mic.title} — Standupindo Serang`;
   const openMicNumbers = getOpenMicNumbers(numberedMics.length > 0 ? numberedMics : [mic]);
   const normalizedLineupSearch = lineupSearch.trim().toLocaleLowerCase();
   const filteredLineup = normalizedLineupSearch
@@ -251,7 +251,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
       'Pecah banget! Terima kasih buat semua yang sudah hadir meramaikan dan para komika yang sudah sukses mengocok perut di acara kemarin! 🔥🎤',
       '',
       `Daftar Lineup Perform di *${mic.title}* (Selesai)`,
-      'Standupindo Cilegon',
+      'Standupindo Serang',
       '',
       'Komika:',
       lineupText || 'Belum ada komika yang dikonfirmasi hadir.',
@@ -266,7 +266,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
       'Siapin mental buat ketawa bareng! Datang langsung yuk tonton keseruannya, atau kalau mau ikutan tampil juga bisa banget lho! 👇',
       '',
       `Daftar Lineup Sementara di *${mic.title}*`,
-      'Standupindo Cilegon',
+      'Standupindo Serang',
       '',
       'Komika:',
       lineupText || 'Belum ada komika yang dikonfirmasi.',
@@ -325,7 +325,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
               ? <p className="mt-1 text-sm font-semibold text-amber-900">Detail pendaftaran tidak tersedia atau tidak dapat diakses oleh akun ini.</p>
               : <p className="mt-1 text-sm text-slate-600">Memuat detail pendaftaran...</p>}
         </section>}
-        <div className="rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_10px_28px_rgba(11,60,93,0.04)] sm:p-4">
+        <div className="rounded-[24px] border border-slate-200 bg-white p-3 shadow-[0_10px_28px_rgba(93,74,11,0.04)] sm:p-4">
           {/* Poster + metadata */}
           <div className="grid gap-4 lg:grid-cols-5 lg:gap-6">
             <div className="lg:col-span-2">
@@ -346,8 +346,8 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
                   <StatusBadge status={registrationStatus} />
                 </div>
                 <ShareButton
-                  title={`${mic.title} — Standupindo Cilegon`}
-                  text={`🎤 OPEN MIC STANDUP COMEDY\n\nMau coba naik panggung dan ngetes materi?\nYuk daftar Open Mic *${mic.title}* di Standupindo Cilegon!\n\n📅 ${formatDate(mic.date)}\n⏰ *${mic.time} WIB*\n📍 *${mic.venue}${mic.location ? `, ${mic.location}` : ''}*\n\n🎟️ Daftar & lihat detail:\n${pageUrl}`}
+                  title={`${mic.title} — Standupindo Serang`}
+                  text={`🎤 OPEN MIC STANDUP COMEDY\n\nMau coba naik panggung dan ngetes materi?\nYuk daftar Open Mic *${mic.title}* di Standupindo Serang!\n\n📅 ${formatDate(mic.date)}\n⏰ *${mic.time} WIB*\n📍 *${mic.venue}${mic.location ? `, ${mic.location}` : ''}*\n\n🎟️ Daftar & lihat detail:\n${pageUrl}`}
                   url={pageUrl}
                   image={mic.poster}
                 />
@@ -388,13 +388,13 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
               <button
                 type="button"
                 onClick={() => router.navigate(`/open-mic/${mic.slug}/daftar`)}
-                className="group flex w-full items-center justify-between rounded-2xl border border-blue-500 bg-gradient-to-r from-blue-800 via-blue-700 to-indigo-700 px-3 py-2.5 text-left shadow-[0_12px_30px_rgba(29,78,216,0.46)] ring-1 ring-white/30 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-900 hover:via-blue-800 hover:to-indigo-800 hover:shadow-[0_16px_36px_rgba(29,78,216,0.54)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99] sm:px-4"
+                className="group flex w-full items-center justify-between rounded-2xl border border-blue-500 bg-gradient-to-r from-blue-800 via-blue-700 to-indigo-700 px-3 py-2.5 text-left shadow-[0_12px_30px_rgba(216,29,48,0.46)] ring-1 ring-white/30 transition-all duration-200 hover:-translate-y-0.5 hover:from-blue-900 hover:via-blue-800 hover:to-indigo-800 hover:shadow-[0_16px_36px_rgba(216,29,48,0.54)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99] sm:px-4"
               >
                 <span className="min-w-0">
                   <span className="block truncate text-[9px] font-extrabold uppercase tracking-[0.12em] text-blue-100">Open Mic #{openMicNumbers.get(mic.id) ?? ''} · {mic.title}</span>
                   <span className="mt-0.5 inline-flex items-center gap-2 text-base font-black leading-tight text-white sm:text-lg"><Mic className="h-5 w-5 shrink-0" /> Daftar Open Mic</span>
                 </span>
-                <span style={{ color: '#0f172a', opacity: 1 }} className="ml-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border-2 border-white bg-white px-3 text-xs font-extrabold shadow-[0_2px_8px_rgba(15,23,42,0.2)] transition group-hover:bg-blue-50 group-active:bg-blue-100 sm:ml-3 sm:px-4">Daftar <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
+                <span style={{ color: '#2a0f12', opacity: 1 }} className="ml-2 inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl border-2 border-white bg-white px-3 text-xs font-extrabold shadow-[0_2px_8px_rgba(42,15,18,0.2)] transition group-hover:bg-blue-50 group-active:bg-blue-100 sm:ml-3 sm:px-4">Daftar <ArrowRight className="h-4 w-4" aria-hidden="true" /></span>
               </button>
             </div>
           </div>,
@@ -404,7 +404,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
         {/* About */}
         {mic.description && (
           <section data-scroll-reveal className="scroll-reveal is-visible">
-            <div className="overflow-hidden rounded-2xl border border-slate-200 border-l-4 border-l-blue-600 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+            <div className="overflow-hidden rounded-2xl border border-slate-200 border-l-4 border-l-blue-600 bg-white shadow-[0_8px_24px_rgba(42,15,18,0.05)]">
               <button
                 type="button"
                 aria-expanded={stageInfoExpanded}
@@ -412,7 +412,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
                 onClick={() => setStageInfoExpanded((expanded) => !expanded)}
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left transition-colors hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-blue-600 sm:px-5"
               >
-                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-[0_5px_12px_rgba(37,99,235,0.2)]"><Info className="h-4 w-4" /></span>
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-[0_5px_12px_rgba(235,37,57,0.2)]"><Info className="h-4 w-4" /></span>
                 <div className="min-w-0 flex-1">
                   <p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700">Informasi panggung</p>
                   <h2 className="text-lg font-extrabold text-slate-950 sm:text-xl">Tentang Open Mic</h2>
@@ -468,7 +468,7 @@ export function OpenMicDetailPage({ router, slug, showFloatingRegister = false, 
               {filteredLineup.length === 0 ? (
                 <p className="rounded-xl border border-slate-200 bg-white px-4 py-6 text-center text-sm text-slate-500">Tidak ada komika di lineup ini yang cocok dengan pencarian.</p>
               ) : (
-            <div className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-[0_8px_22px_rgba(15,23,42,0.08)] ring-1 ring-slate-200/70">
+            <div className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-[0_8px_22px_rgba(42,15,18,0.08)] ring-1 ring-slate-200/70">
               <table className="w-full table-fixed text-left">
                 <thead className="border-b-2 border-blue-800 bg-blue-700 text-[10px] font-extrabold uppercase tracking-[0.12em] text-white">
                   <tr>

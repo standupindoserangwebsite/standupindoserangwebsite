@@ -68,7 +68,7 @@ export function StatusBanner({ message, variant, onDismiss, className = '' }: St
     <div
       role={variant === 'error' ? 'alert' : 'status'}
       aria-live={variant === 'error' ? 'assertive' : 'polite'}
-      className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-[0_12px_30px_rgba(15,23,42,0.12)] ring-1 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${style.className} ${visible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'} ${className}`}
+      className={`flex items-start gap-3 rounded-2xl border px-4 py-3.5 shadow-[0_12px_30px_rgba(42,15,18,0.12)] ring-1 transition-[opacity,transform] duration-200 ease-out motion-reduce:transition-none ${style.className} ${visible ? 'translate-y-0 opacity-100' : '-translate-y-2 opacity-0'} ${className}`}
     >
       <Icon className={`mt-0.5 h-5 w-5 shrink-0 ${variant === 'success' ? 'text-emerald-600' : variant === 'error' ? 'text-rose-600' : variant === 'warning' ? 'text-amber-600' : 'text-blue-600'}`} aria-hidden="true" />
       <div className="min-w-0 flex-1">

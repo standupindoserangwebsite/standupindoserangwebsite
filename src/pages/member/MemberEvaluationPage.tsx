@@ -6,6 +6,7 @@ import { MemberModal } from '@/components/member/MemberModal';
 import { SearchableEventSelect } from '@/components/ui/SearchableEventSelect';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { loadMemberKomikaProfile } from '@/lib/member-profile';
 import type { Evaluation, EvaluationSeason, OpenMic, OpenMicRegistration } from '@/lib/types';
 
 const SCORE_FIELDS: Array<keyof Pick<Evaluation, 'material_score' | 'punchline_score' | 'delivery_score' | 'timing_score' | 'stage_presence_score' | 'crowd_interaction_score'>> = [
@@ -51,6 +52,13 @@ type EvaluationFollowUp = {
   submitted: boolean;
 };
 
+type MemberEvaluatorProfile = {
+  evaluator_user_id: string;
+  stage_name: string | null;
+  full_name: string | null;
+  whatsapp: string | null;
+};
+
 export function MemberEvaluationPage({ router }: { router: Router }) {
   const { user } = useAuth();
   const [records, setRecords] = useState<Array<{
@@ -79,11 +87,13 @@ export function MemberEvaluationPage({ router }: { router: Router }) {
 
     (async () => {
       setLoadError('');
-      const { data: komikaRow } = await supabase
-        .from('komika')
-        .select('id')
-        .or(`user_id.eq.${user.id},id.eq.${user.id}`)
-        .maybeSingle();
+      const { profile: komikaRow, error: profileError } = await loadMemberKomikaProfile();
+      if (profileError) {
+        console.error('Failed to load member profile for evaluations', profileError);
+        setLoadError('Profil member gagal dimuat. Coba segarkan halaman.');
+        setLoading(false);
+        return;
+      }
 
       const memberKomikaId = komikaRow?.id ?? null;
       if (!memberKomikaId) {
@@ -92,11 +102,18 @@ export function MemberEvaluationPage({ router }: { router: Router }) {
         return;
       }
 
-      const { data: registrations } = await supabase
+      const { data: registrations, error: registrationError } = await supabase
         .from('open_mic_registrations')
-        .select('*')
+        .select('id, registration_id, open_mic_id, komika_id, stage_name, community, instagram, status, attendance_status, created_at, updated_at')
         .eq('komika_id', memberKomikaId)
         .order('created_at', { ascending: false });
+
+      if (registrationError) {
+        console.error('Failed to load member Open Mic registrations for evaluations', registrationError);
+        setLoadError('Riwayat pendaftaran belum dapat dimuat. Silakan coba lagi.');
+        setLoading(false);
+        return;
+      }
 
       const registrationRows = (registrations as OpenMicRegistration[]) ?? [];
       const registrationIds = registrationRows.map((row) => row.id);
@@ -123,10 +140,16 @@ export function MemberEvaluationPage({ router }: { router: Router }) {
       ([...(directEvalRows ?? []), ...(linkedEvalRows ?? [])] as Evaluation[]).forEach((evaluation) => evaluationMap.set(evaluation.id, evaluation));
       const evaluations = Array.from(evaluationMap.values()).sort((first, second) => second.created_at.localeCompare(first.created_at));
       const openMicIds = [...new Set([...evaluations.map((item) => item.open_mic_id), ...attendedOpenMicIds])];
-      const { data: assignmentRows } = await supabase
+      const { data: assignmentRows, error: assignmentError } = await supabase
         .from('evaluator_assignments')
         .select('id, open_mic_id, evaluator_user_id')
         .eq('status', 'active');
+      if (assignmentError) {
+        console.error('Failed to load evaluator assignments for member', assignmentError);
+        setLoadError('Status evaluator belum dapat dimuat. Silakan coba lagi.');
+        setLoading(false);
+        return;
+      }
       const relevantAssignments = (assignmentRows ?? []).filter((row) => row.open_mic_id === null || attendedOpenMicIds.includes(row.open_mic_id));
       const evaluatorIds = [...new Set([...evaluations.map((item) => item.evaluator_user_id), ...relevantAssignments.map((item) => item.evaluator_user_id)])];
       let openMics: OpenMic[] = [];
@@ -145,8 +168,19 @@ export function MemberEvaluationPage({ router }: { router: Router }) {
         })
         .filter((item): item is { id: string; date: string } => item !== null));
       if (evaluatorIds.length > 0) {
-        const { data: profiles } = await supabase.from('komika').select('user_id, stage_name, full_name, whatsapp').in('user_id', evaluatorIds);
-        evaluatorProfiles = new Map((profiles ?? []).map((profile) => [profile.user_id, { name: profile.stage_name || profile.full_name || 'Evaluator', whatsapp: profile.whatsapp ?? null }]));
+        const { data: profiles, error: evaluatorProfileError } = await supabase.rpc('get_member_evaluator_profiles', {
+          p_evaluator_user_ids: evaluatorIds,
+        });
+        if (evaluatorProfileError) {
+          console.error('Failed to load evaluator contacts for member', evaluatorProfileError);
+          setLoadError('Informasi evaluator belum dapat dimuat. Silakan coba lagi.');
+          setLoading(false);
+          return;
+        }
+        evaluatorProfiles = new Map(((profiles ?? []) as MemberEvaluatorProfile[]).map((profile) => [
+          profile.evaluator_user_id,
+          { name: profile.stage_name || profile.full_name || 'Evaluator', whatsapp: profile.whatsapp ?? null },
+        ]));
       }
 
       const mapped = evaluations.map((evaluation) => {
@@ -363,7 +397,7 @@ export function MemberEvaluationPage({ router }: { router: Router }) {
         {selectedEvaluation && (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3 rounded-xl bg-slate-50 px-3 py-2.5">
-              <div><p className="text-xs font-bold text-slate-500">{selectedEvaluation.performerRegistration?.stage_name || selectedEvaluation.performerRegistration?.full_name || 'Performa kamu'}</p><p className="mt-0.5 text-xs text-slate-500">{selectedEvaluation.openMic ? new Date(selectedEvaluation.openMic.date).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : 'Tanggal tidak tersedia'}</p></div>
+              <div><p className="text-xs font-bold text-slate-500">{selectedEvaluation.performerRegistration?.stage_name || 'Performa kamu'}</p><p className="mt-0.5 text-xs text-slate-500">{selectedEvaluation.openMic ? new Date(selectedEvaluation.openMic.date).toLocaleDateString('id-ID', { dateStyle: 'medium' }) : 'Tanggal tidak tersedia'}</p></div>
               <span className={`rounded-full px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] ${selectedEvaluation.evaluation.status === 'submitted' ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700'}`}>{selectedEvaluation.evaluation.status}</span>
             </div>
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">

@@ -6,7 +6,7 @@ const corsHeaders = {
   'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
 };
-const MANAGED_ROLES = ['admin', 'open_mic_admin', 'event_admin', 'admin_ticket', 'admin_qr'] as const;
+const MANAGED_ROLES = ['open_mic_admin', 'event_admin', 'admin_ticket', 'admin_qr'] as const;
 const SCOPED_ROLES = ['admin_ticket', 'admin_qr'] as const;
 type ManagedRole = typeof MANAGED_ROLES[number];
 
@@ -41,8 +41,7 @@ serve(async (request) => {
   if (authError || !authData.user) return json({ error: 'Sesi admin tidak valid.' }, 401);
   const callerMetadata = authData.user.app_metadata as Record<string, unknown> | undefined;
   const callerIsAdmin = hasRole(callerMetadata, 'admin');
-  const callerIsEventAdmin = hasRole(callerMetadata, 'event_admin');
-  if (!callerIsAdmin && !callerIsEventAdmin) return json({ error: 'Hanya Admin Penuh atau Admin Event yang dapat mengelola akun ini.' }, 403);
+  if (!callerIsAdmin) return json({ error: 'Hanya Admin Penuh yang dapat mengelola akun admin operasional.' }, 403);
 
   const adminClient = createClient(supabaseUrl, serviceRoleKey);
   let body: { action?: 'list' | 'create' | 'update-profile' | 'toggle' | 'delete'; user_id?: string; email?: string; password?: string; full_name?: string; whatsapp?: string; role?: string; active?: boolean; scope_all?: boolean; event_ids?: string[] };
@@ -57,9 +56,6 @@ serve(async (request) => {
     if (!fullName || fullName.length > 160) return json({ error: 'Nama lengkap wajib diisi maksimal 160 karakter.' }, 400);
     if (!whatsapp || whatsapp.length > 30) return json({ error: 'Nomor handphone wajib diisi maksimal 30 karakter.' }, 400);
     if (!isManagedRole(body.role)) return json({ error: 'Role admin operasional tidak valid.' }, 400);
-    if (callerIsEventAdmin && !SCOPED_ROLES.includes(body.role as typeof SCOPED_ROLES[number])) {
-      return json({ error: 'Admin Event hanya dapat membuat Admin Tiket atau Admin QR Scanner.' }, 403);
-    }
 
     let scopeRows: Array<{ user_id: string; role: string; event_id: string | null; scope_all: boolean; granted_by: string }> = [];
     if (SCOPED_ROLES.includes(body.role as typeof SCOPED_ROLES[number])) {
@@ -116,12 +112,10 @@ serve(async (request) => {
     if (body.action === 'delete' && body.user_id === authData.user.id) return json({ error: 'Akun yang sedang digunakan tidak dapat dihapus.' }, 400);
     const { data: target, error: targetError } = await adminClient.auth.admin.getUserById(body.user_id);
     if (targetError || !target.user) return json({ error: 'Akun admin tidak ditemukan.' }, 404);
-    if (!isManagedRole((target.user.app_metadata as Record<string, unknown> | undefined)?.role)) return json({ error: 'Akun ini bukan admin operasional.' }, 400);
-    if (callerIsEventAdmin) {
-      if (!SCOPED_ROLES.includes((target.user.app_metadata as Record<string, unknown>).role as typeof SCOPED_ROLES[number])) return json({ error: 'Admin Event hanya dapat mengelola akun Admin Tiket atau Admin QR Scanner.' }, 403);
-      const { data: ownGrant, error: grantError } = await adminClient.from('admin_event_scopes').select('id').eq('user_id', body.user_id).eq('granted_by', authData.user.id).limit(1).maybeSingle();
-      if (grantError || !ownGrant) return json({ error: 'Akun ini tidak berada dalam kewenangan Anda.' }, 403);
+    if (hasRole(target.user.app_metadata as Record<string, unknown> | undefined, 'admin')) {
+      return json({ error: 'Akun admin utama tidak dapat diubah dari menu ini.' }, 400);
     }
+    if (!isManagedRole((target.user.app_metadata as Record<string, unknown> | undefined)?.role)) return json({ error: 'Akun ini bukan admin operasional.' }, 400);
 
     if (body.action === 'update-profile') {
       const fullName = body.full_name?.trim();
@@ -175,13 +169,7 @@ serve(async (request) => {
     page += 1;
   }
 
-  let managedUsers = users.filter((user) => isManagedRole(user.app_metadata?.role));
-  if (callerIsEventAdmin) {
-    const { data: grants, error: grantError } = await adminClient.from('admin_event_scopes').select('user_id').eq('granted_by', authData.user.id);
-    if (grantError) return json({ error: grantError.message }, 400);
-    const grantedIds = new Set((grants ?? []).map((grant) => grant.user_id));
-    managedUsers = managedUsers.filter((user) => grantedIds.has(user.id) && SCOPED_ROLES.includes(user.app_metadata?.role as typeof SCOPED_ROLES[number]));
-  }
+  const managedUsers = users.filter((user) => isManagedRole(user.app_metadata?.role));
   const managedIds = managedUsers.map((user) => user.id);
   const { data: grants } = managedIds.length
     ? await adminClient.from('admin_event_scopes').select('user_id, role, event_id, scope_all').in('user_id', managedIds)

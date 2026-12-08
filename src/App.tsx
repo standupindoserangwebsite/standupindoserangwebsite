@@ -54,24 +54,24 @@ import { clearPageMetadata, setPageMetadata } from '@/lib/seo';
 function updateSeo(path: string, siteName: string) {
   const pages: Record<string, { title: string; description: string }> = {
     '/': {
-      title: `${siteName} | Komunitas Stand Up Comedy Cilegon`,
-      description: 'Standupindo Cilegon adalah komunitas stand up comedy di Cilegon, Banten. Temukan jadwal open mic, profil komika lokal, acara komedi, dokumentasi panggung, dan informasi bergabung bersama komunitas.',
+      title: `${siteName} | Komunitas Stand Up Comedy Serang`,
+      description: 'Standupindo Serang adalah komunitas stand up comedy di Kota Serang, Banten. Temukan jadwal open mic, profil komika lokal, acara komedi, dokumentasi panggung, dan informasi bergabung bersama komunitas.',
     },
     '/open-mic': {
-      title: `Open Mic Cilegon | Jadwal dan Pendaftaran | ${siteName}`,
-      description: 'Temukan jadwal open mic Cilegon, informasi panggung, lokasi, dan pendaftaran untuk komika yang ingin mencoba materi.',
+      title: `Open Mic Serang | Jadwal dan Pendaftaran | ${siteName}`,
+      description: 'Temukan jadwal open mic Serang, informasi panggung, lokasi, dan pendaftaran untuk komika yang ingin mencoba materi.',
     },
     '/event': {
-      title: `Event Stand Up Comedy Cilegon | ${siteName}`,
-      description: 'Lihat acara stand up comedy dan event komedi di Cilegon, termasuk jadwal, lokasi, informasi pertunjukan, dan tiket yang tersedia.',
+      title: `Event Stand Up Comedy Serang | ${siteName}`,
+      description: 'Lihat acara stand up comedy dan event komedi di Serang, termasuk jadwal, lokasi, informasi pertunjukan, dan tiket yang tersedia.',
     },
     '/komika': {
-      title: `Komika Cilegon dan Banten | Profil Komika | ${siteName}`,
-      description: 'Kenali profil komika lokal Cilegon dan Banten, karya, spesialisasi, serta perjalanan panggung mereka bersama Standupindo Cilegon.',
+      title: `Komika Serang dan Banten | Profil Komika | ${siteName}`,
+      description: 'Kenali profil komika lokal Serang dan Banten, karya, spesialisasi, serta perjalanan panggung mereka bersama Standupindo Serang.',
     },
     '/more': {
       title: `Informasi Komunitas | ${siteName}`,
-      description: 'Informasi tentang Standupindo Cilegon, kegiatan komunitas, kerja sama, kontak, dan cara bergabung.',
+      description: 'Informasi tentang Standupindo Serang, kegiatan komunitas, kerja sama, kontak, dan cara bergabung.',
     },
     '/panduan': {
       title: `Panduan Open Mic dan Pembelian Tiket | ${siteName}`,
@@ -79,19 +79,19 @@ function updateSeo(path: string, siteName: string) {
     },
     '/more/tentang': {
       title: `Tentang Komunitas | ${siteName}`,
-      description: 'Kenali Standupindo Cilegon, komunitas stand up comedy yang menjadi ruang belajar, tampil, dan berkarya di Cilegon.',
+      description: 'Kenali Standupindo Serang, komunitas stand up comedy yang menjadi ruang belajar, tampil, dan berkarya di Kota Serang.',
     },
     '/more/kerja-sama': {
       title: `Kerja Sama dan Kolaborasi | ${siteName}`,
-      description: 'Informasi kerja sama untuk event, sponsorship, dan kolaborasi bersama komunitas Standupindo Cilegon.',
+      description: 'Informasi kerja sama untuk event, sponsorship, dan kolaborasi bersama komunitas Standupindo Serang.',
     },
     '/more/kontak': {
       title: `Kontak Komunitas | ${siteName}`,
-      description: 'Hubungi Standupindo Cilegon untuk informasi komunitas, open mic, event, dan peluang kolaborasi.',
+      description: 'Hubungi Standupindo Serang untuk informasi komunitas, open mic, event, dan peluang kolaborasi.',
     },
     '/more/gabung': {
-      title: `Gabung Komunitas Stand Up Comedy Cilegon | ${siteName}`,
-      description: 'Cari tahu cara bergabung dengan komunitas Standupindo Cilegon dan ikut kegiatan komedi serta open mic.',
+      title: `Gabung Komunitas Stand Up Comedy Serang | ${siteName}`,
+      description: 'Cari tahu cara bergabung dengan komunitas Standupindo Serang dan ikut kegiatan komedi serta open mic.',
     },
     '/syarat-ketentuan': {
       title: `Syarat dan Ketentuan | ${siteName}`,

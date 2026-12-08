@@ -3,6 +3,7 @@ import { serve } from 'https://deno.land/std@0.224.0/http/server.ts';
 import { accessCodeHash, createAccessCode, encryptSecret, normalizeWhatsapp, randomToken, sha256, decryptSecret, whatsappAccessCodeHash } from '../_shared/ticketing.ts';
 import { paymentConfirmationEmailHtml } from '../_shared/ticket-email.ts';
 import { chunkValues, fetchAllPages } from '../_shared/pagination.ts';
+import { publicSiteUrl } from '../_shared/public-site-url.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -119,7 +120,7 @@ function freePassConfirmationEmailHtml(order: {
   const email = paymentConfirmationEmailHtml({ ...order, total_price: 0 }, event, accessCode, ticketPageUrl, true);
   const safeEventTitle = event.title.replace(/[\r\n]+/g, ' ').trim();
   email.subject = `FREE PASS ${safeEventTitle} - TIKET KAMU SUDAH SIAP`;
-  email.text = `Halo ${order.full_name},\n\nKamu mendapatkan tiket Free Pass untuk ${event.title}.\n\nDetail Tiket:\nEvent: ${event.title}\nKategori: ${order.ticket_category}\nJumlah tiket: ${order.quantity}\n\nAkses Tiket:\nNomor WhatsApp: ${order.whatsapp}\nKode Akses: ${accessCode}\n\nGunakan Nomor WhatsApp dan Kode Akses tersebut untuk melihat tiket melalui website.\nBuka Tiket Saya: ${ticketPageUrl}\n\nSTANDUPINDO CILEGON`;
+  email.text = `Halo ${order.full_name},\n\nKamu mendapatkan tiket Free Pass untuk ${event.title}.\n\nDetail Tiket:\nEvent: ${event.title}\nKategori: ${order.ticket_category}\nJumlah tiket: ${order.quantity}\n\nAkses Tiket:\nNomor WhatsApp: ${order.whatsapp}\nKode Akses: ${accessCode}\n\nGunakan Nomor WhatsApp dan Kode Akses tersebut untuk melihat tiket melalui website.\nBuka Tiket Saya: ${ticketPageUrl}\n\nSTANDUPINDO SERANG`;
   return email;
 }
 
@@ -406,7 +407,10 @@ serve(async (request) => {
         .eq('id', body.event_id)
         .select('id, ticket_payment_mode')
         .maybeSingle();
-      if (error) return json({ error: 'Mode pembayaran gagal disimpan.' }, 400);
+      if (error) {
+        console.error('Ticket payment mode update failed', error.message);
+        return json({ error: 'Mode pembayaran gagal disimpan.' }, 500);
+      }
       if (!data) return json({ error: 'Event tidak ditemukan.' }, 404);
       return json({ event_id: data.id, payment_mode: data.ticket_payment_mode });
     }
@@ -705,7 +709,7 @@ serve(async (request) => {
               ticket_category: order.ticket_category,
               quantity: order.quantity,
               total_price: order.total_price,
-            }, event, accessCode, 'https://standupindocilegon.id/tiket');
+            }, event, accessCode, new URL('/tiket', publicSiteUrl()).toString());
             try {
               const resendResponse = await fetch('https://api.resend.com/emails', {
                 method: 'POST',
@@ -713,10 +717,10 @@ serve(async (request) => {
                   Authorization: `Bearer ${resendApiKey}`,
                   'Content-Type': 'application/json',
                   'Idempotency-Key': `ticket-payment-confirmation/${order.id}`,
-                  'User-Agent': 'standupindo-cilegon-ticketing/1.0',
+                  'User-Agent': 'standupindo-serang-ticketing/1.0',
                 },
                 body: JSON.stringify({
-                  from: 'Standupindo Cilegon <noreply@standupindocilegon.id>',
+                  from: 'Standupindo Serang <onboarding@resend.dev>',
                   to: [recipientEmail],
                   subject: emailContent.subject,
                   html: emailContent.html,
@@ -1137,10 +1141,10 @@ serve(async (request) => {
                 Authorization: `Bearer ${resendApiKey}`,
                 'Content-Type': 'application/json',
                 'Idempotency-Key': `free-pass-access/${String(issued.issued_order_id)}`,
-                'User-Agent': 'standupindo-cilegon-ticketing/1.0',
+                'User-Agent': 'standupindo-serang-ticketing/1.0',
               },
               body: JSON.stringify({
-                from: 'Standupindo Cilegon <noreply@standupindocilegon.id>',
+                from: 'Standupindo Serang <onboarding@resend.dev>',
                 to: [recipientEmail],
                 subject: emailContent.subject,
                 html: emailContent.html,
@@ -1226,7 +1230,7 @@ serve(async (request) => {
         ticket_category: order.ticket_category,
         quantity: order.quantity,
         total_price: order.total_price,
-      }, event, accessCode, 'https://standupindocilegon.id/tiket');
+      }, event, accessCode, new URL('/tiket', publicSiteUrl()).toString());
       const { error: pendingError } = await serviceClient.from('ticket_email_logs')
         .update({ status: 'pending', error_message: null }).eq('id', emailLog.id);
       if (pendingError) return json({ error: 'Status percobaan email gagal dicatat.' }, 500);
@@ -1237,10 +1241,10 @@ serve(async (request) => {
             Authorization: `Bearer ${resendApiKey}`,
             'Content-Type': 'application/json',
             'Idempotency-Key': `ticket-payment-confirmation/${order.id}`,
-            'User-Agent': 'standupindo-cilegon-ticketing/1.0',
+            'User-Agent': 'standupindo-serang-ticketing/1.0',
           },
           body: JSON.stringify({
-            from: 'Standupindo Cilegon <noreply@standupindocilegon.id>',
+            from: 'Standupindo Serang <onboarding@resend.dev>',
             to: [recipientEmail],
             subject: emailContent.subject,
             html: emailContent.html,
@@ -1272,13 +1276,21 @@ serve(async (request) => {
       if (!encryptionKey || !body.order_id || (!isAdmin && !isTicketAdmin)) return json({ error: 'Akses resend ditolak.' }, 403);
       const ticketPageUrl = getTicketPageUrl(request.headers.get('origin'));
       if (!ticketPageUrl) return json({ error: 'Domain halaman tiket tidak dapat ditentukan dari request.' }, 400);
-      const { data: order } = await serviceClient.from('ticket_orders')
+      const { data: order, error: orderLoadError } = await serviceClient.from('ticket_orders')
         .select('id, order_number, event_id, full_name, whatsapp, status, access_code_id, order_type')
         .eq('id', body.order_id).maybeSingle();
+      if (orderLoadError) {
+        console.error('Access Code resend order lookup failed', orderLoadError.message);
+        return json({ error: 'Order gagal dimuat untuk pengiriman Kode Akses.' }, 500);
+      }
       if (!order || order.status !== 'Lunas' || !order.access_code_id) return json({ error: 'Order belum memiliki Access Code aktif.' }, 409);
       if (!await hasEventScope(order.event_id, 'admin_ticket')) return json({ error: 'Event di luar scope akun ini.' }, 403);
-      const { data: codeRecord } = await serviceClient.from('ticket_access_codes')
+      const { data: codeRecord, error: codeRecordError } = await serviceClient.from('ticket_access_codes')
         .select('access_code_ciphertext, status, last_sent_at, send_count').eq('id', order.access_code_id).maybeSingle();
+      if (codeRecordError) {
+        console.error('Access Code resend lookup failed', codeRecordError.message);
+        return json({ error: 'Access Code gagal dimuat untuk pengiriman.' }, 500);
+      }
       if (!codeRecord || codeRecord.status !== 'active') return json({ error: 'Access Code sudah tidak aktif.' }, 410);
       const accessCode = await decryptSecret(codeRecord.access_code_ciphertext, encryptionKey);
       const { data: event } = await serviceClient.from('events').select('title').eq('id', order.event_id).maybeSingle();

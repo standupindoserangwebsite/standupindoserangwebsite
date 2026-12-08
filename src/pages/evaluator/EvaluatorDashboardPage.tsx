@@ -5,7 +5,7 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-context';
 import { PageHeader } from '@/components/PageHeader';
 import { MemberModal } from '@/components/member/MemberModal';
-import { formatDate } from '@/lib/format';
+import { formatDate, isStandupindoOrganizer } from '@/lib/format';
 import type { OpenMic } from '@/lib/types';
 
 export function EvaluatorDashboardPage({ router }: { router: Router }) {
@@ -69,7 +69,7 @@ export function EvaluatorDashboardPage({ router }: { router: Router }) {
           supabase.from('komika').select('id').eq('user_id', user.id).maybeSingle(),
         ]);
         const ownProfileId = ownProfile?.id ?? null;
-        const eligibleRegistrations = (registrationRows ?? []).filter((row) => row.community?.toLowerCase().includes('standupindo cilegon') && row.komika_id !== ownProfileId);
+        const eligibleRegistrations = (registrationRows ?? []).filter((row) => isStandupindoOrganizer(row.community) && row.komika_id !== ownProfileId);
         setEmptyReasonByMic(Object.fromEntries(assignedMicIds.map((id) => {
           const attendedRows = (registrationRows ?? []).filter((row) => row.open_mic_id === id);
           const onlyEvaluator = attendedRows.length > 0 && Boolean(ownProfileId) && attendedRows.every((row) => row.komika_id === ownProfileId);
@@ -146,7 +146,7 @@ export function EvaluatorDashboardPage({ router }: { router: Router }) {
           <p>Halaman Evaluator menampilkan Open Mic yang ditugaskan kepada akun Anda. Daftar utama berisi Open Mic yang telah selesai agar evaluasi didasarkan pada penampilan yang benar-benar berlangsung.</p>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><h4 className="font-extrabold text-slate-900">Ringkasan Tugas</h4><p className="mt-0.5">Assigned menunjukkan jumlah Open Mic yang ditugaskan. Upcoming menunjukkan jumlah tugas dengan tanggal mendatang. Progress menunjukkan bahwa terdapat tugas aktif pada akun Anda.</p></div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><h4 className="font-extrabold text-slate-900">Pencarian dan Filter</h4><p className="mt-0.5">Cari berdasarkan judul Open Mic, tanggal, lokasi, status, atau nama komika. Gunakan filter Semua, Belum selesai, atau Sudah selesai untuk menyaring progres evaluasi.</p></div>
-          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><h4 className="font-extrabold text-slate-900">Memulai atau Melanjutkan Evaluasi</h4><p className="mt-0.5">Pilih kartu Open Mic untuk melihat peserta yang hadir dan progres evaluasinya. Evaluasi hanya tersedia untuk komika Standupindo Cilegon yang tercatat hadir, kecuali akun evaluator sendiri.</p></div>
+          <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><h4 className="font-extrabold text-slate-900">Memulai atau Melanjutkan Evaluasi</h4><p className="mt-0.5">Pilih kartu Open Mic untuk melihat peserta yang hadir dan progres evaluasinya. Evaluasi hanya tersedia untuk komika Standupindo Serang yang tercatat hadir, kecuali akun evaluator sendiri.</p></div>
           <div className="rounded-xl border border-slate-200 bg-slate-50 p-3"><h4 className="font-extrabold text-slate-900">Menyimpan Evaluasi</h4><p className="mt-0.5">Isi skor dan masukan untuk penampilan. Simpan sebagai draf jika evaluasi belum selesai, atau kirim setelah siap. Evaluasi yang telah dikirim hanya dapat dilihat sebagai pratinjau.</p></div>
         </div>
       </MemberModal>
@@ -213,7 +213,7 @@ export function EvaluatorDashboardPage({ router }: { router: Router }) {
               <button
                 key={assignment.open_mic_id}
                 onClick={() => router.navigate(`/evaluator/${mic.id}`)}
-                className="block w-full rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-[0_8px_22px_rgba(15,23,42,0.04)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(59,130,246,0.1)] sm:rounded-[24px] sm:p-4"
+                className="block w-full rounded-2xl border border-slate-200 bg-white p-3 text-left shadow-[0_8px_22px_rgba(42,15,18,0.04)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-[0_14px_30px_rgba(246,59,78,0.1)] sm:rounded-[24px] sm:p-4"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="flex min-w-0 items-center gap-3">

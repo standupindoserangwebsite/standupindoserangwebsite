@@ -1,4 +1,3 @@
-const SITE_ORIGIN = 'https://www.standupindocilegon.id';
 const PAGE_SIZE = 1000;
 const STATIC_PATHS = [
   '/',
@@ -73,6 +72,10 @@ export default async function handler(request, response) {
   }
 
   try {
+    const protocol = String(request.headers['x-forwarded-proto'] || 'https').split(',')[0].trim();
+    const host = String(request.headers['x-forwarded-host'] || request.headers.host || '').split(',')[0].trim();
+    if (!host) throw new Error('Public hostname is unavailable for sitemap URLs.');
+    const siteOrigin = new URL(`${protocol}://${host}`).origin;
     const [openMics, events, komika, recaps] = await Promise.all([
       fetchPublicRows(supabaseUrl, anonKey, 'open_mics', 'slug', { published: 'eq.true' }),
       fetchPublicRows(supabaseUrl, anonKey, 'events', 'slug,documentation_photos', { published: 'eq.true' }),
@@ -95,7 +98,7 @@ export default async function handler(request, response) {
     ];
     const uniquePaths = [...new Set(paths)];
     const xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${uniquePaths
-      .map((path) => `  <url><loc>${escapeXml(new URL(path, SITE_ORIGIN).toString())}</loc></url>`)
+      .map((path) => `  <url><loc>${escapeXml(new URL(path, siteOrigin).toString())}</loc></url>`)
       .join('\n')}\n</urlset>`;
 
     response.setHeader('Content-Type', 'application/xml; charset=utf-8');

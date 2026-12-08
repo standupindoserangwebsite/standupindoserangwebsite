@@ -372,6 +372,7 @@ async function dispatchWebhook(adminClient: ReturnType<typeof createClient>, web
 }
 
 serve(async (request) => {
+  if (request.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
   if (request.method !== 'POST') return response({ error: 'Method not allowed.' }, 405);
   const webhookSecret = Deno.env.get('PUSH_WEBHOOK_SECRET');
   if (!webhookSecret || request.headers.get('x-push-webhook-secret') !== webhookSecret) return response({ error: 'Unauthorized.' }, 401);
@@ -413,7 +414,7 @@ serve(async (request) => {
       if ((!targetUserId && !targetSubscriptionId) || (targetUserId && targetSubscriptionId)
         || (appIdentity !== 'public' && appIdentity !== 'admin' && appIdentity !== 'member')
         || title !== 'Test Web Push'
-        || body !== 'Notifikasi Web Push Standupindo Cilegon berhasil diterima.'
+        || body !== 'Notifikasi Web Push Standupindo Serang berhasil diterima.'
         || !['/', '/admin', '/member'].includes(String(url))) {
         return response({ error: 'Payload test Web Push tidak valid.' }, 400);
       }

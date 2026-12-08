@@ -28,7 +28,7 @@ export function EventCard({ event, router, price }: { event: Pick<EventItem, 'id
             router.navigate(`/event/${event.slug}`);
           }
         }}
-        className={`group w-full min-w-0 max-w-full cursor-pointer overflow-hidden ${isCompleted ? 'rounded-2xl border-2 border-slate-400 bg-white shadow-[0_10px_24px_rgba(15,23,42,0.16)]' : 'card card-hover rounded-[22px] border-2 border-amber-400 border-t-4 border-t-amber-700 bg-white shadow-[0_0_0_1px_rgba(245,158,11,0.18),0_10px_26px_rgba(245,158,11,0.2)]'}`}
+        className={`group w-full min-w-0 max-w-full cursor-pointer overflow-hidden ${isCompleted ? 'rounded-2xl border-2 border-slate-400 bg-white shadow-[0_10px_24px_rgba(42,15,18,0.16)]' : 'card card-hover rounded-[22px] border-2 border-amber-400 border-t-4 border-t-amber-700 bg-white shadow-[0_0_0_1px_rgba(245,158,11,0.18),0_10px_26px_rgba(245,158,11,0.2)]'}`}
         role="button"
         tabIndex={0}
       >
@@ -107,7 +107,7 @@ export function EventCard({ event, router, price }: { event: Pick<EventItem, 'id
           {!isCompleted && event.description && <p className="mt-3 line-clamp-2 text-sm leading-relaxed text-slate-500">{event.description}</p>}
 
           <div className={`${isCompleted ? 'mt-auto pt-3' : 'mt-2 border-t border-slate-100 pt-2'}`}>
-            <button onClick={() => router.navigate(`/event/${event.slug}`)} className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold text-white shadow-[0_7px_16px_rgba(29,78,216,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(29,78,216,0.36)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:text-sm ${isCompleted ? '!rounded-lg bg-slate-800 hover:bg-slate-700' : 'bg-gradient-to-r from-blue-700 to-blue-600 hover:from-blue-800 hover:to-blue-700'}`}>
+            <button onClick={() => router.navigate(`/event/${event.slug}`)} className={`inline-flex min-h-10 w-full items-center justify-center gap-2 rounded-xl px-3 py-2.5 text-xs font-extrabold text-[#3D161C] shadow-[0_7px_16px_rgba(216,29,48,0.28)] transition hover:-translate-y-0.5 hover:shadow-[0_10px_20px_rgba(216,29,48,0.36)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:text-sm ${isCompleted ? '!rounded-lg bg-slate-800 text-white hover:bg-slate-700' : 'bg-gradient-to-r from-yellow-300 to-amber-400 hover:from-yellow-400 hover:to-amber-500'}`}>
               Lihat Event <ArrowRight className="h-4 w-4" />
             </button>
           </div>

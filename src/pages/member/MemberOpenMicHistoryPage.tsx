@@ -5,6 +5,7 @@ import type { MemberOpenMicHistorySubmission, OpenMic } from '@/lib/types';
 import { PageHeader } from '@/components/PageHeader';
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
+import { loadMemberKomikaProfile } from '@/lib/member-profile';
 import { formatDate } from '@/lib/format';
 import { CommunityCombobox } from '@/components/ui/CommunityCombobox';
 import { ImageUpload } from '@/components/ui/ImageUpload';
@@ -70,7 +71,12 @@ export function MemberOpenMicHistoryPage({ router }: { router: Router }) {
 
   const loadHistory = useCallback(async () => {
     if (!user?.id) return;
-    const { data: profile } = await supabase.from('komika').select('id').or(`user_id.eq.${user.id},id.eq.${user.id}`).maybeSingle();
+    const { profile, error: profileError } = await loadMemberKomikaProfile();
+    if (profileError) {
+      console.error('Failed to load member profile for Open Mic history', profileError);
+      setError('Profil member gagal dimuat. Coba segarkan halaman.');
+      return;
+    }
     const id = profile?.id ?? null;
     setKomikaId(id);
     if (!id) return;
@@ -190,7 +196,7 @@ export function MemberOpenMicHistoryPage({ router }: { router: Router }) {
       activity_type: 'mc_internal',
       internal_open_mic_id: openMic.id,
       title: openMic.title,
-      organizer_name: 'Standupindo Cilegon',
+      organizer_name: 'Standupindo Serang',
       event_date: openMic.date,
       event_time: openMic.time,
       venue: openMic.venue,
@@ -240,7 +246,7 @@ export function MemberOpenMicHistoryPage({ router }: { router: Router }) {
               : <button type="button" onClick={goBack} className="inline-flex min-h-10 items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-3 text-xs font-bold text-slate-600"><ArrowLeft className="h-4 w-4" /> Kembali</button>}
           </div>
           {mode === 'internal-mics' && <section className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"><h3 className="text-base font-extrabold text-slate-900">Pilih Open Mic Internal yang Selesai</h3><div className="mt-3 space-y-2">{completedOpenMics.map((openMic) => { const alreadySubmitted = mcSubmissions.some((item) => item.activity_type === 'mc_internal' && item.internal_open_mic_id === openMic.id); return <button key={openMic.id} type="button" disabled={saving || alreadySubmitted} onClick={() => void submitInternalMc(openMic)} className="flex w-full items-center justify-between gap-3 rounded-xl border border-slate-200 px-3.5 py-3.5 text-left transition hover:border-blue-300 hover:bg-blue-50 disabled:cursor-not-allowed disabled:opacity-60"><span className="min-w-0"><span className="block truncate text-sm font-bold text-slate-900">{openMic.title}</span><span className="mt-1 block text-xs leading-5 text-slate-500">{formatDate(openMic.date)}{openMic.time ? ` · ${openMic.time}` : ''} · {openMic.venue}{openMic.location ? ` · ${openMic.location}` : ''}</span></span><span className="shrink-0 text-xs font-bold text-blue-700">{alreadySubmitted ? 'Sudah diajukan' : saving ? 'Mengirim...' : 'Ajukan'}</span></button>; })}{completedOpenMics.length === 0 && <p className="rounded-xl bg-slate-50 px-3 py-6 text-center text-sm text-slate-500">Belum ada Open Mic internal yang selesai.</p>}</div></section>}
-          {(mode === 'performance-form' || mode === 'mc-external-form') && <form onSubmit={(event) => void submitHistory(event, mode === 'mc-external-form' ? 'mc_external' : 'performance')} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_12px_28px_rgba(37,99,235,0.08)]">
+          {(mode === 'performance-form' || mode === 'mc-external-form') && <form onSubmit={(event) => void submitHistory(event, mode === 'mc-external-form' ? 'mc_external' : 'performance')} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_12px_28px_rgba(235,37,57,0.08)]">
               <div className="bg-gradient-to-br from-blue-700 via-blue-600 to-sky-500 px-4 py-4 text-white sm:px-5">
                 <div className="flex items-start gap-3"><span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/15 text-lg ring-1 ring-white/25">🎤</span><div><p className="text-[10px] font-black uppercase tracking-[0.16em] text-blue-100">{mode === 'mc-external-form' ? 'Riwayat MC Eksternal' : 'Riwayat Panggung'}</p><h2 className="mt-0.5 text-lg font-black">{mode === 'mc-external-form' ? 'Tambah Riwayat MC' : 'Tambah Riwayat Open Mic'}</h2><p className="mt-1 text-xs leading-5 text-blue-50">{mode === 'mc-external-form' ? 'Catat acara eksternal tempat kamu menjadi MC.' : 'Catat penampilan di komunitas atau penyelenggara lain.'}</p></div></div>
               </div>
@@ -303,7 +309,7 @@ export function MemberOpenMicHistoryPage({ router }: { router: Router }) {
                 className="flex w-full items-center gap-3 rounded-2xl border border-blue-200 bg-blue-50 p-3.5 text-left transition hover:border-blue-300 hover:bg-blue-100"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white"><Building2 className="h-5 w-5" /></span>
-                <span className="min-w-0"><span className="mb-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700">ACARA STANDUPINDO CILEGON</span><span className="block text-sm font-extrabold leading-5 text-blue-950">Open Mic Internal</span><span className="mt-1 block text-xs leading-5 text-blue-800">Pilih acara yang sudah selesai dari daftar.</span></span>
+                <span className="min-w-0"><span className="mb-1 block text-[10px] font-extrabold tracking-[0.12em] text-blue-700">ACARA STANDUPINDO SERANG</span><span className="block text-sm font-extrabold leading-5 text-blue-950">Open Mic Internal</span><span className="mt-1 block text-xs leading-5 text-blue-800">Pilih acara yang sudah selesai dari daftar.</span></span>
               </button>
               <button
                 type="button"

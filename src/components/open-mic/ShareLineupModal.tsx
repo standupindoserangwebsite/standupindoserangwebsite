@@ -89,24 +89,24 @@ function drawKomikaPhoto(context: CanvasRenderingContext2D, image: HTMLImageElem
   context.save();
   roundedRect(context, frameX, frameY, frameWidth, frameHeight, 14);
   context.clip();
-  context.fillStyle = '#0f172a';
+  context.fillStyle = '#2a0f12';
   context.fillRect(frameX, frameY, frameWidth, frameHeight);
   context.drawImage(image, frameX + (frameWidth - imageWidth) / 2, frameY, imageWidth, imageHeight);
   context.restore();
 
-  context.strokeStyle = 'rgba(147, 197, 253, 0.85)';
+  context.strokeStyle = 'rgba(253,228,147,0.85)';
   context.lineWidth = 1.5;
   roundedRect(context, frameX + 0.75, frameY + 0.75, frameWidth - 1.5, frameHeight - 1.5, 13);
   context.stroke();
 }
 
 function drawMicrophone(context: CanvasRenderingContext2D, x: number, y: number, size: number) {
-  context.fillStyle = '#dbeafe';
+  context.fillStyle = '#fedbdf';
   context.beginPath();
   context.arc(x + size / 2, y + size / 2, size / 2, 0, Math.PI * 2);
   context.fill();
-  context.strokeStyle = '#2563eb';
-  context.fillStyle = '#2563eb';
+  context.strokeStyle = '#eb2539';
+  context.fillStyle = '#eb2539';
   context.lineWidth = 4;
   roundedRect(context, x + size * 0.4, y + size * 0.2, size * 0.2, size * 0.38, size * 0.1);
   context.fill();
@@ -132,27 +132,27 @@ function instagramHandle(value: string | null) {
 
 function drawHeader(context: CanvasRenderingContext2D, communityLogo: HTMLImageElement | null, affiliationLogo: HTMLImageElement | null) {
   const background = context.createLinearGradient(0, 0, WIDTH, HEIGHT);
-  background.addColorStop(0, '#eaf6ff');
-  background.addColorStop(0.5, '#f8fcff');
-  background.addColorStop(1, '#e6f4ff');
+  background.addColorStop(0, '#fffaea');
+  background.addColorStop(0.5, '#fffdf8');
+  background.addColorStop(1, '#fff9e6');
   context.fillStyle = background;
   context.fillRect(0, 0, WIDTH, HEIGHT);
-  context.fillStyle = '#d9ebff';
+  context.fillStyle = '#fff6d9';
   context.beginPath();
   context.arc(0, 0, 260, 0, Math.PI * 2);
   context.fill();
-  context.fillStyle = 'rgba(255, 255, 255, 0.48)';
+  context.fillStyle = 'rgba(255,255,255,0.48)';
   context.beginPath();
   context.arc(WIDTH + 80, 420, 300, 0, Math.PI * 2);
   context.fill();
-  context.fillStyle = 'rgba(191, 224, 255, 0.34)';
+  context.fillStyle = 'rgba(255,240,191,0.34)';
   context.beginPath();
   context.arc(70, 1420, 290, 0, Math.PI * 2);
   context.fill();
 
   const leftAccent = context.createLinearGradient(0, 1770, 190, HEIGHT);
-  leftAccent.addColorStop(0, '#60b5ff');
-  leftAccent.addColorStop(1, '#1474e8');
+  leftAccent.addColorStop(0, '#ffda60');
+  leftAccent.addColorStop(1, '#e81429');
   context.fillStyle = leftAccent;
   context.beginPath();
   context.moveTo(0, 1792);
@@ -162,8 +162,8 @@ function drawHeader(context: CanvasRenderingContext2D, communityLogo: HTMLImageE
   context.fill();
 
   const rightAccent = context.createLinearGradient(WIDTH, 1780, WIDTH - 180, HEIGHT);
-  rightAccent.addColorStop(0, '#74c7ff');
-  rightAccent.addColorStop(1, '#2084ed');
+  rightAccent.addColorStop(0, '#ffdf74');
+  rightAccent.addColorStop(1, '#edbd20');
   context.fillStyle = rightAccent;
   context.beginPath();
   context.moveTo(WIDTH, 1782);
@@ -180,7 +180,7 @@ function drawHeader(context: CanvasRenderingContext2D, communityLogo: HTMLImageE
     if (!watermarkContext) throw new Error('Watermark logo tidak dapat dibuat di perangkat ini.');
     drawContainedImage(watermarkContext, communityLogo, 0, 0, watermark.width, watermark.height);
     watermarkContext.globalCompositeOperation = 'source-in';
-    watermarkContext.fillStyle = '#2563eb';
+    watermarkContext.fillStyle = '#eb2539';
     watermarkContext.fillRect(0, 0, watermark.width, watermark.height);
 
     context.save();
@@ -189,16 +189,16 @@ function drawHeader(context: CanvasRenderingContext2D, communityLogo: HTMLImageE
     context.restore();
   }
 
-  context.fillStyle = '#0b2b6b';
+  context.fillStyle = '#6b0b15';
   context.fillRect(0, 145, WIDTH, 5);
 
   if (communityLogo) drawContainedImage(context, communityLogo, 52, 24, 110, 110);
-  context.fillStyle = '#08245c';
+  context.fillStyle = '#5c0810';
   context.textAlign = 'left';
   context.font = '800 28px Arial, sans-serif';
   context.fillText('STANDUPINDO', 176, 68);
   context.font = '700 25px Arial, sans-serif';
-  context.fillText('CILEGON', 176, 103);
+  context.fillText('SERANG', 176, 103);
   if (affiliationLogo) drawContainedImage(context, affiliationLogo, 850, 24, 175, 110);
   else {
     context.textAlign = 'right';
@@ -232,30 +232,30 @@ function drawEvent(context: CanvasRenderingContext2D, mic: OpenMic, poster: HTML
   const y = 180;
   const posterWidth = 340;
   const posterHeight = 270;
-  context.shadowColor = 'rgba(37, 99, 235, 0.12)';
+  context.shadowColor = 'rgba(235,37,57,0.12)';
   context.shadowBlur = 22;
   context.shadowOffsetY = 8;
   const cardGradient = context.createLinearGradient(x, y, x + 972, y + 310);
   cardGradient.addColorStop(0, '#ffffff');
-  cardGradient.addColorStop(1, '#f0f8ff');
+  cardGradient.addColorStop(1, '#fffcf0');
   context.fillStyle = cardGradient;
   roundedRect(context, x, y, 972, 310, 28);
   context.fill();
   context.shadowColor = 'transparent';
   context.shadowBlur = 0;
   context.shadowOffsetY = 0;
-  context.strokeStyle = '#dbeafe';
+  context.strokeStyle = '#fedbdf';
   context.lineWidth = 3;
   context.stroke();
 
   context.save();
   roundedRect(context, x + 14, y + 14, posterWidth, posterHeight, 20);
   context.clip();
-  context.fillStyle = '#eaf3ff';
+  context.fillStyle = '#ffeaec';
   context.fillRect(x + 14, y + 14, posterWidth, posterHeight);
   if (poster) drawContainedImage(context, poster, x + 14, y + 14, posterWidth, posterHeight);
   else {
-    context.fillStyle = '#1d4ed8';
+    context.fillStyle = '#d81d30';
     context.font = '700 24px Arial, sans-serif';
     context.textAlign = 'center';
     context.fillText('POSTER OPEN MIC', x + 14 + posterWidth / 2, y + 155, posterWidth - 24);
@@ -264,11 +264,11 @@ function drawEvent(context: CanvasRenderingContext2D, mic: OpenMic, poster: HTML
   context.restore();
 
   const infoX = 438;
-  context.fillStyle = '#2563eb';
+  context.fillStyle = '#eb2539';
   context.font = '800 20px Arial, sans-serif';
   context.fillText('OPEN MIC', infoX, y + 48);
   const titleLines = wrapText(context, mic.title, 540, '800 44px Arial, sans-serif').slice(0, 2);
-  context.fillStyle = '#08245c';
+  context.fillStyle = '#5c0810';
   context.font = '800 44px Arial, sans-serif';
   titleLines.forEach((line, index) => context.fillText(line, infoX, y + 96 + index * 45, 540));
   const detailsY = y + 178;
@@ -283,7 +283,7 @@ function drawEvent(context: CanvasRenderingContext2D, mic: OpenMic, poster: HTML
 }
 
 function drawPerformerCard(context: CanvasRenderingContext2D, performer: CanvasLineup, number: number, x: number, y: number, width: number, height: number) {
-  context.shadowColor = 'rgba(37, 99, 235, 0.1)';
+  context.shadowColor = 'rgba(235,37,57,0.1)';
   context.shadowBlur = 12;
   context.shadowOffsetY = 4;
   context.fillStyle = '#ffffff';
@@ -292,7 +292,7 @@ function drawPerformerCard(context: CanvasRenderingContext2D, performer: CanvasL
   context.shadowColor = 'transparent';
   context.shadowBlur = 0;
   context.shadowOffsetY = 0;
-  context.strokeStyle = '#dbeafe';
+  context.strokeStyle = '#fedbdf';
   context.lineWidth = 2;
   context.stroke();
 
@@ -306,7 +306,7 @@ function drawPerformerCard(context: CanvasRenderingContext2D, performer: CanvasL
   if (performer.photo) {
     drawKomikaPhoto(context, performer.photo, avatarX, avatarY, avatarWidth, avatarHeight);
   } else {
-    context.fillStyle = '#eff6ff';
+    context.fillStyle = '#ffeff1';
     roundedRect(context, avatarX, avatarY, avatarWidth, avatarHeight, 18);
     context.fill();
     drawMicrophone(context, avatarX, avatarY, avatarWidth);
@@ -329,7 +329,7 @@ function drawPerformerCard(context: CanvasRenderingContext2D, performer: CanvasL
     if (!fits) nameFontSize -= 1;
   }
   const textTop = y + (height - textHeight) / 2;
-  context.fillStyle = '#1d4ed8';
+  context.fillStyle = '#d81d30';
   roundedRect(context, x + width - 60, y + 12, 48, 36, 18);
   context.fill();
   context.fillStyle = '#ffffff';
@@ -337,13 +337,13 @@ function drawPerformerCard(context: CanvasRenderingContext2D, performer: CanvasL
   context.textAlign = 'center';
   context.fillText(String(number).padStart(2, '0'), x + width - 36, y + 37);
   context.textAlign = 'left';
-  context.fillStyle = '#08245c';
+  context.fillStyle = '#5c0810';
   context.font = `700 ${nameFontSize}px Arial, sans-serif`;
   nameLines.forEach((line, lineIndex) => {
     context.fillText(line, textX, textTop + nameFontSize + lineIndex * nameLineHeight, textWidth);
   });
   let detailY = textTop + nameLines.length * nameLineHeight + 12 + detailFontSize;
-  context.fillStyle = '#2563eb';
+  context.fillStyle = '#eb2539';
   context.font = `500 ${detailFontSize}px Arial, sans-serif`;
   if (performer.instagram) {
     context.fillText(`@${performer.instagram}`, textX, detailY, textWidth);
@@ -418,24 +418,24 @@ async function createLineupImages(
     drawEvent(context, mic, poster);
 
     drawMicrophone(context, 54, 500, 64);
-    context.fillStyle = '#08245c';
+    context.fillStyle = '#5c0810';
     context.font = '800 30px Arial, sans-serif';
     context.textAlign = 'left';
     context.fillText(`LIST LINEUP KOMIKA OPEN MIC · ${pageIndex + 1}/${pages.length}`, 132, 541);
     const countLabel = `TOTAL ${prepared.length} KOMIKA`;
     context.font = '800 18px Arial, sans-serif';
     const badgeWidth = Math.max(168, context.measureText(countLabel).width + 38);
-    context.fillStyle = 'rgba(219, 237, 255, 0.9)';
+    context.fillStyle = 'rgba(255,247,219,0.9)';
     roundedRect(context, WIDTH - 54 - badgeWidth, 500, badgeWidth, 48, 24);
     context.fill();
-    context.fillStyle = '#1d4ed8';
+    context.fillStyle = '#d81d30';
     context.textAlign = 'center';
     context.font = '800 17px Arial, sans-serif';
     context.fillText(countLabel, WIDTH - 54 - badgeWidth / 2, 530);
     context.textAlign = 'left';
     const underlineGradient = context.createLinearGradient(132, 0, 300, 0);
-    underlineGradient.addColorStop(0, '#1474e8');
-    underlineGradient.addColorStop(1, '#6bbcff');
+    underlineGradient.addColorStop(0, '#e81429');
+    underlineGradient.addColorStop(1, '#ffdc6b');
     context.fillStyle = underlineGradient;
     roundedRect(context, 132, 552, 142, 5, 2);
     context.fill();
@@ -491,13 +491,13 @@ async function createLineupImages(
     }
     pageOffset += page.length;
 
-    context.fillStyle = '#1d4ed8';
+    context.fillStyle = '#d81d30';
     context.font = '700 20px Arial, sans-serif';
     const domain = window.location.hostname;
     const domainWidth = context.measureText(domain).width;
     const footerWidth = domainWidth;
     const footerStart = (WIDTH - footerWidth) / 2;
-    context.strokeStyle = '#bfdbfe';
+    context.strokeStyle = '#febfc5';
     context.lineWidth = 2;
     context.beginPath();
     context.moveTo(56, 1890);

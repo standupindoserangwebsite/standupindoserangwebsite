@@ -5,7 +5,7 @@ import type { Material, MaterialSetlist, MaterialSetlistItem } from '@/lib/types
 import { useAuth } from '@/lib/auth-context';
 import { supabase } from '@/lib/supabase';
 import { MemberModal } from '@/components/member/MemberModal';
-import { parseMaterialContent } from '@/lib/material-content';
+import { materialContentToPlainText, parseMaterialContent, sanitizeMaterialRichHtml } from '@/lib/material-content';
 import { PageHeader } from '@/components/PageHeader';
 import { downloadSetlistDocx, downloadSetlistPdf } from '@/lib/material-setlist-export';
 import { formatEstimatedDuration, formatSetlistDuration } from '@/lib/material-duration';
@@ -22,6 +22,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
   const [materialDropdownOpen, setMaterialDropdownOpen] = useState(false);
   const [setlistSearch, setSetlistSearch] = useState('');
   const [loading, setLoading] = useState(true);
+  const [dataReady, setDataReady] = useState(false);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState('');
   const [builderOpen, setBuilderOpen] = useState(false);
@@ -35,12 +36,19 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
   const loadData = useCallback(async () => {
     if (!user?.id) return;
     setLoading(true);
+    setDataReady(false);
+    setError('');
     const [materialsResult, setlistsResult, itemsResult] = await Promise.all([
       supabase.from('materials').select('*').eq('user_id', user.id).order('updated_at', { ascending: false }),
       supabase.from('material_setlists').select('*').eq('user_id', user.id).order('updated_at', { ascending: false }),
       supabase.from('material_setlist_items').select('*, material:materials(*)').order('sort_order', { ascending: true }),
     ]);
-    if (materialsResult.error || setlistsResult.error || itemsResult.error) setError('Setlist belum dapat dimuat. Pastikan migration Setlist sudah dijalankan.');
+    if (materialsResult.error || setlistsResult.error || itemsResult.error) {
+      const cause = materialsResult.error ?? setlistsResult.error ?? itemsResult.error;
+      setError(`Setlist belum dapat dimuat: ${cause?.message ?? 'Kesalahan tidak diketahui.'}`);
+      setLoading(false);
+      return;
+    }
     setMaterials((materialsResult.data as Material[]) ?? []);
     setSetlists((setlistsResult.data as MaterialSetlist[]) ?? []);
     const grouped = ((itemsResult.data as MaterialSetlistItem[]) ?? []).reduce<Record<string, MaterialSetlistItem[]>>((result, item) => {
@@ -48,6 +56,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
       return result;
     }, {});
     setSetlistItems(grouped);
+    setDataReady(true);
     setLoading(false);
   }, [user?.id]);
 
@@ -56,7 +65,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
   const filteredMaterials = useMemo(() => {
     const query = materialSearch.trim().toLowerCase();
     if (!query) return materials;
-    return materials.filter((material) => `${material.title} ${material.theme} ${material.content}`.toLowerCase().includes(query));
+    return materials.filter((material) => `${material.title} ${material.theme} ${materialContentToPlainText(material.content)}`.toLowerCase().includes(query));
   }, [materials, materialSearch]);
   const dropdownMaterials = useMemo(() => {
     if (materialSearch.trim()) return filteredMaterials;
@@ -70,6 +79,10 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
 
   async function createSetlist(event: React.FormEvent) {
     event.preventDefault();
+    if (!dataReady) {
+      setError('Data setlist belum siap. Muat ulang sebelum menyimpan.');
+      return;
+    }
     if (!user?.id || !name.trim() || selected.length === 0) {
       setError('Nama setlist dan minimal satu materi wajib diisi.');
       return;
@@ -85,15 +98,60 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
       setError(`Setlist gagal ${targetSetlistId ? 'diperbarui' : 'dibuat'}: ${setlistError?.message ?? 'Data tidak tersedia.'}`);
       return;
     }
-    if (targetSetlistId) await supabase.from('material_setlists').update({ name: name.trim(), updated_at: new Date().toISOString() }).eq('id', targetSetlistId).eq('user_id', user.id);
-    if (targetSetlistId) await supabase.from('material_setlist_items').delete().eq('setlist_id', targetSetlistId);
-    const { error: itemsError } = await supabase.from('material_setlist_items').insert(selected.map((materialId, index) => ({ setlist_id: data.id, material_id: materialId, sort_order: index })));
-    setSaving(false);
-    if (itemsError) {
-      if (!targetSetlistId) await supabase.from('material_setlists').delete().eq('id', data.id).eq('user_id', user.id);
-      setError(`Materi setlist gagal disimpan: ${itemsError.message}`);
+    const previousSetlist = targetSetlistId ? setlists.find((setlist) => setlist.id === targetSetlistId) : undefined;
+    const previousItems = previousSetlist ? getItems(previousSetlist) : [];
+    if (targetSetlistId && !previousSetlist) {
+      setSaving(false);
+      setError('Setlist yang akan diperbarui tidak ditemukan. Muat ulang halaman.');
       return;
     }
+    if (targetSetlistId) {
+      const { error: deleteError } = await supabase.from('material_setlist_items').delete().eq('setlist_id', targetSetlistId);
+      if (deleteError) {
+        setSaving(false);
+        setError(`Materi setlist lama gagal diperbarui: ${deleteError.message}`);
+        return;
+      }
+    }
+    const { error: itemsError } = await supabase.from('material_setlist_items').insert(selected.map((materialId, index) => ({ setlist_id: data.id, material_id: materialId, sort_order: index })));
+    if (itemsError) {
+      let rollbackError: string | null = null;
+      if (targetSetlistId) {
+        if (previousItems.length > 0) {
+          const { error: restoreError } = await supabase.from('material_setlist_items').insert(previousItems.map((item, index) => ({
+            setlist_id: targetSetlistId,
+            material_id: item.material_id,
+            sort_order: item.sort_order ?? index,
+          })));
+          rollbackError = restoreError?.message ?? null;
+        }
+      } else {
+        const { error: cleanupError } = await supabase.from('material_setlists').delete().eq('id', data.id).eq('user_id', user.id);
+        rollbackError = cleanupError?.message ?? null;
+      }
+      setSaving(false);
+      setError(`Materi setlist gagal disimpan: ${itemsError.message}${rollbackError ? ` Pemulihan data juga gagal: ${rollbackError}` : ''}`);
+      return;
+    }
+    if (targetSetlistId) {
+      const { error: updateError } = await supabase.from('material_setlists').update({ name: name.trim(), updated_at: new Date().toISOString() }).eq('id', targetSetlistId).eq('user_id', user.id);
+      if (updateError) {
+        const { error: deleteNewItemsError } = await supabase.from('material_setlist_items').delete().eq('setlist_id', targetSetlistId);
+        let rollbackError = deleteNewItemsError?.message;
+        if (!rollbackError && previousItems.length > 0) {
+          const { error: restoreItemsError } = await supabase.from('material_setlist_items').insert(previousItems.map((item, index) => ({
+            setlist_id: targetSetlistId,
+            material_id: item.material_id,
+            sort_order: item.sort_order ?? index,
+          })));
+          rollbackError = restoreItemsError?.message;
+        }
+        setSaving(false);
+        setError(`Nama setlist gagal diperbarui: ${updateError.message}${rollbackError ? ` Pemulihan materi juga gagal: ${rollbackError}` : ''}`);
+        return;
+      }
+    }
+    setSaving(false);
     setName('');
     setSelected([]);
     setEditingSetlistId(null);
@@ -118,6 +176,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
   }
 
   function startEditingSetlist(setlist: MaterialSetlist) {
+    if (!dataReady) return;
     setEditingSetlistId(setlist.id);
     setName(setlist.name);
     setSelected(getItems(setlist).map((item) => item.material_id));
@@ -127,6 +186,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
   }
 
   function startCreatingSetlist() {
+    if (!dataReady) return;
     setEditingSetlistId(null);
     setName('');
     setSelected([]);
@@ -203,7 +263,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
             <h2 className="text-base font-extrabold text-slate-950">Setlist Saya</h2>
             <p className="mt-0.5 text-xs text-slate-500">{setlists.length} setlist tersimpan</p>
           </div>
-          <button type="button" onClick={startCreatingSetlist} className="btn-primary !min-h-10 !px-3 !py-2 text-xs sm:text-sm"><Plus className="h-4 w-4" /> Buat Setlist</button>
+          <button type="button" onClick={startCreatingSetlist} disabled={loading || !dataReady} className="btn-primary !min-h-10 !px-3 !py-2 text-xs sm:text-sm disabled:opacity-50"><Plus className="h-4 w-4" /> Buat Setlist</button>
         </div>
         <section className="space-y-2.5">
           <div className="flex items-center justify-between gap-3"><h2 className="text-sm font-extrabold text-slate-900">Setlist Tersimpan</h2><span className="text-[11px] font-semibold text-slate-500">{filteredSetlists.length} dari {setlists.length}</span></div>
@@ -212,7 +272,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
             <input className="input-field !py-2.5 pl-9 pr-9 text-sm" placeholder="Cari nama setlist..." value={setlistSearch} onChange={(event) => setSetlistSearch(event.target.value)} />
             {setlistSearch && <button type="button" onClick={() => setSetlistSearch('')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-lg p-1 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Hapus pencarian setlist"><X className="h-4 w-4" /></button>}
           </div>}
-          {setlists.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center"><ListPlus className="mx-auto h-7 w-7 text-blue-500" /><p className="mt-2 text-sm font-bold text-slate-800">Belum ada setlist</p><p className="mt-1 text-xs text-slate-500">Gabungkan beberapa materi jadi satu urutan tampil.</p><button type="button" onClick={startCreatingSetlist} className="btn-primary mt-4 !min-h-10 !px-3 !py-2 text-xs"><Plus className="h-4 w-4" /> Buat Setlist Pertama</button></div> : filteredSetlists.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500">Setlist tidak ditemukan.</p> : filteredSetlists.map((setlist) => {
+          {loading && setlists.length === 0 ? <p className="rounded-2xl border border-slate-200 bg-white p-4 text-xs text-slate-500">Memuat setlist...</p> : setlists.length === 0 ? <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-6 text-center"><ListPlus className="mx-auto h-7 w-7 text-blue-500" /><p className="mt-2 text-sm font-bold text-slate-800">Belum ada setlist</p><p className="mt-1 text-xs text-slate-500">Gabungkan beberapa materi jadi satu urutan tampil.</p><button type="button" onClick={startCreatingSetlist} disabled={!dataReady} className="btn-primary mt-4 !min-h-10 !px-3 !py-2 text-xs disabled:opacity-50"><Plus className="h-4 w-4" /> Buat Setlist Pertama</button></div> : filteredSetlists.length === 0 ? <p className="rounded-2xl border border-dashed border-slate-300 bg-white p-4 text-xs text-slate-500">Setlist tidak ditemukan.</p> : filteredSetlists.map((setlist) => {
             const items = getItems(setlist);
             const durationLabel = formatSetlistDuration(items.map((item) => item.material ?? {}));
             const isExpanded = expandedSetlist === setlist.id;
@@ -220,7 +280,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
               <div className="flex items-center gap-2">
                 <button type="button" onClick={() => setExpandedSetlist(isExpanded ? null : setlist.id)} className="flex min-w-0 flex-1 items-center gap-2 text-left" aria-expanded={isExpanded}><ChevronDown className={`h-4 w-4 shrink-0 text-blue-600 transition-transform ${isExpanded ? 'rotate-180' : ''}`} /><span className="min-w-0"><strong className="block truncate text-sm text-slate-900">{setlist.name}</strong><small className="text-[11px] text-slate-500">{items.length} materi · {durationLabel}</small></span></button>
                 <div className="flex shrink-0 gap-1">
-                  <button type="button" onClick={() => startEditingSetlist(setlist)} className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-blue-50 hover:text-blue-700" aria-label={`Edit ${setlist.name}`} title="Edit setlist"><Pencil className="h-3.5 w-3.5" /></button>
+                  <button type="button" onClick={() => startEditingSetlist(setlist)} disabled={!dataReady} className="rounded-lg bg-slate-100 p-1.5 text-slate-600 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-50" aria-label={`Edit ${setlist.name}`} title="Edit setlist"><Pencil className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => setReadingSetlist(setlist)} className="rounded-lg bg-blue-50 p-1.5 text-blue-700 hover:bg-blue-100" aria-label={`Mode Baca Setlist ${setlist.name}`} title="Mode Baca Setlist"><BookOpen className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => setExportSetlist(setlist)} className="rounded-lg bg-indigo-50 p-1.5 text-indigo-700 hover:bg-indigo-100" aria-label={`Unduh ${setlist.name}`} title="Unduh PDF atau Word"><Download className="h-3.5 w-3.5" /></button>
                   <button type="button" onClick={() => setDeleteTarget(setlist)} className="rounded-lg bg-red-50 p-1.5 text-red-700 hover:bg-red-100" aria-label={`Hapus ${setlist.name}`} title="Hapus"><Trash2 className="h-3.5 w-3.5" /></button>
@@ -283,7 +343,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
                 aria-autocomplete="list"
               />
               {materialSearch && <button type="button" onClick={() => { setMaterialSearch(''); setMaterialDropdownOpen(true); }} className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Hapus pencarian materi"><X className="h-4 w-4" /></button>}
-              {materialDropdownOpen && <div id="setlist-material-options" aria-label="Daftar materi" className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-52 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_12px_32px_rgba(15,23,42,0.16)]">
+              {materialDropdownOpen && <div id="setlist-material-options" aria-label="Daftar materi" className="absolute inset-x-0 top-full z-30 mt-1.5 max-h-52 space-y-2 overflow-y-auto overscroll-contain rounded-2xl border border-slate-200 bg-white p-2.5 shadow-[0_12px_32px_rgba(42,15,18,0.16)]">
                 {loading ? <div className="h-20 animate-pulse rounded-lg bg-slate-100" /> : materials.length === 0 ? <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">Belum ada materi untuk dipilih.</p> : filteredMaterials.length === 0 ? <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">Materi tidak ditemukan. Coba kata kunci lain.</p> : dropdownMaterials.length === 0 ? <p className="rounded-lg border border-dashed border-slate-300 p-4 text-sm text-slate-500">Semua materi sudah ditambahkan. Cari judul materi untuk melihat statusnya.</p> : dropdownMaterials.map((material) => {
                   const checked = selected.includes(material.id);
                   return <button
@@ -334,7 +394,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
             <span className="inline-flex items-center gap-2 text-[13px] font-bold text-slate-700"><Clock3 className="h-4 w-4 text-blue-600" /> {selectedDurationLabel} <span className="text-slate-300">·</span> {selected.length} materi</span>
             <div className="flex gap-2 sm:order-2">
               <button type="button" onClick={cancelSetlistBuilder} disabled={saving} className="btn-secondary flex-1 !min-h-11 !px-4 !py-2.5 text-sm sm:flex-none">Batal</button>
-              <button type="submit" disabled={saving || loading} className="btn-primary flex-1 !min-h-11 !px-4 !py-2.5 text-sm sm:flex-none"><Check className="h-4 w-4" /> {saving ? 'Menyimpan...' : editingSetlistId ? 'Simpan Perubahan' : 'Simpan Setlist'}</button>
+              <button type="submit" disabled={saving || loading || !dataReady} className="btn-primary flex-1 !min-h-11 !px-4 !py-2.5 text-sm sm:flex-none"><Check className="h-4 w-4" /> {saving ? 'Menyimpan...' : editingSetlistId ? 'Simpan Perubahan' : 'Simpan Setlist'}</button>
             </div>
           </div>
         </form>
@@ -379,7 +439,9 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
                     {item.material?.premis && <p className={`mt-3 text-sm leading-6 ${dark ? 'text-slate-300' : 'text-slate-700'}`}><span className="font-bold">Premis:</span> {item.material.premis}</p>}
                   </header>
                   <div className={`space-y-4 px-4 py-5 font-serif text-[16px] leading-8 ${dark ? 'text-slate-200' : 'text-slate-700'}`}>
-                    {parseMaterialContent(item.material?.content ?? '').map((block, blockIndex) => block.type === 'text' ? (
+                    {parseMaterialContent(item.material?.content ?? '').map((block, blockIndex) => block.type === 'rich-html' ? (
+                      <div key={`rich-${blockIndex}`} className="material-rich-content min-w-0 max-w-full overflow-x-auto break-words" dangerouslySetInnerHTML={{ __html: sanitizeMaterialRichHtml(block.html) }} />
+                    ) : block.type === 'text' ? (
                       <p key={`text-${blockIndex}`} className="whitespace-pre-line break-words">{block.text || 'Belum ada isi materi.'}</p>
                     ) : (
                       <div key={`table-${blockIndex}`} className={`overflow-x-auto rounded-lg border ${dark ? 'border-slate-700' : 'border-slate-200'}`}>
@@ -425,7 +487,7 @@ export function MemberMaterialSetlistsPage({ router }: { router: Router }) {
         </div>}
       </MemberModal>
       <MemberModal open={Boolean(error)} onClose={() => setError('')} title="Setlist">
-        <div className="space-y-4"><div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold leading-6 text-red-700">{error}</div><button type="button" onClick={() => setError('')} className="btn-primary w-full">Mengerti</button></div>
+        <div className="space-y-4"><div className="rounded-2xl border border-red-200 bg-red-50 p-4 text-sm font-semibold leading-6 text-red-700">{error}</div><button type="button" onClick={() => { setError(''); if (!dataReady) void loadData(); }} className="btn-primary w-full">{dataReady ? 'Mengerti' : 'Coba muat ulang'}</button></div>
       </MemberModal>
     </div>
   );

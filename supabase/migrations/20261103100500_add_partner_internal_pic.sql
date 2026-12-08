@@ -1,3 +1,4 @@
+-- Add optional member or manual partner contact references.
 ALTER TABLE public.partners
   ADD COLUMN IF NOT EXISTS internal_pic_komika_id uuid REFERENCES public.komika(id) ON DELETE SET NULL,
   ADD COLUMN IF NOT EXISTS internal_pic_name text;

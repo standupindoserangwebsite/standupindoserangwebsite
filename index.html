@@ -2,19 +2,22 @@
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
-    <link id="app-icon" rel="icon" type="image/png" href="/assets/images/favicon.png?v=4" />
+    <link id="app-icon" rel="icon" type="image/png" sizes="582x582" href="/assets/images/favicon.png?v=6" />
+    <link id="app-touch-icon" rel="apple-touch-icon" sizes="192x192" href="/assets/images/pwa-public-192.png?v=13" />
     <script>
       (() => {
         const path = window.location.pathname;
         const isAdmin = path.startsWith('/admin');
         const isMember = path.startsWith('/member');
         const app = isAdmin
-          ? { manifest: '/manifest.admin.webmanifest', icon: '/assets/images/pwa-admin.png' }
+          ? { manifest: '/manifest.admin.webmanifest?v=13', icon: '/assets/images/pwa-admin-192.png?v=13' }
           : isMember
-            ? { manifest: '/manifest.member.webmanifest', icon: '/assets/images/pwa-member.png' }
-            : { manifest: '/manifest.public.webmanifest', icon: '/assets/images/pwa-public.png' };
+            ? { manifest: '/manifest.member.webmanifest?v=13', icon: '/assets/images/pwa-member-192.png?v=13' }
+            : { manifest: '/manifest.public.webmanifest?v=13', icon: '/assets/images/pwa-public-192.png?v=13' };
         const icon = document.getElementById('app-icon');
-        if (icon) icon.setAttribute('href', app.icon);
+        if (icon) icon.setAttribute('href', '/assets/images/favicon.png?v=6');
+        const touchIcon = document.getElementById('app-touch-icon');
+        if (touchIcon) touchIcon.setAttribute('href', app.icon);
         const link = document.createElement('link');
         link.rel = 'manifest';
         link.href = app.manifest;
@@ -22,13 +25,13 @@
       })();
     </script>
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-    <meta name="theme-color" content="#0a1a3b" />
-    <title>Standupindo Cilegon | Komunitas Stand Up Comedy Cilegon</title>
-    <meta name="description" content="Standupindo Cilegon adalah komunitas stand up comedy di Cilegon, Banten. Temukan jadwal open mic, profil komika lokal, acara komedi, dokumentasi panggung, dan informasi bergabung bersama komunitas." />
-    <meta property="og:image" content="/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png" />
+    <meta name="theme-color" content="#D62828" />
+    <title>Standupindo Serang | Komunitas Stand Up Comedy Serang</title>
+    <meta name="description" content="Standupindo Serang adalah komunitas stand up comedy di Kota Serang, Banten. Temukan jadwal open mic, profil komika lokal, acara komedi, dokumentasi panggung, dan informasi bergabung bersama komunitas." />
+    <meta property="og:image" content="/assets/images/Standupindo%20Serang%20Logo.png" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:image" content="/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png" />
-    <link rel="preload" as="image" href="/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png" fetchpriority="high" />
+    <meta name="twitter:image" content="/assets/images/Standupindo%20Serang%20Logo.png" />
+    <link rel="preload" as="image" href="/assets/images/Standupindo%20Serang%20Logo.png" fetchpriority="high" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" />

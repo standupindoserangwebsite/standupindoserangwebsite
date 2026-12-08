@@ -204,8 +204,8 @@ export function MerchAdminPage({ settings, onSaved }: { settings: SiteSettings; 
     <div className="space-y-5">
       <WorkspacePageHeader
         eyebrow="Menu Lainnya"
-        title="Merch Standupindo Cilegon"
-        subtitle="Kelola satu banner promosi dan tautan toko marketplace Standupindo Cilegon."
+        title="Merch Standupindo Serang"
+        subtitle="Kelola satu banner promosi dan tautan toko marketplace Standupindo Serang."
       />
       {notice && !isFormOpen && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} />}
 
@@ -213,7 +213,7 @@ export function MerchAdminPage({ settings, onSaved }: { settings: SiteSettings; 
         <section className="max-w-3xl overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
           {settings.merch_banner_image_url && (
             <div className="flex aspect-video max-h-[340px] items-center justify-center overflow-hidden">
-              <img src={settings.merch_banner_image_url} alt={`Banner ${settings.merch_banner_title || 'Merch Standupindo Cilegon'}`} className="h-full w-full object-contain" />
+              <img src={settings.merch_banner_image_url} alt={`Banner ${settings.merch_banner_title || 'Merch Standupindo Serang'}`} className="h-full w-full object-contain" />
             </div>
           )}
           <div className="space-y-4 p-4 sm:p-5">
@@ -256,14 +256,14 @@ export function MerchAdminPage({ settings, onSaved }: { settings: SiteSettings; 
         open={isFormOpen}
         onClose={() => void cancelEditing()}
         title={hasMerchConfiguration(settings) ? 'Edit Konfigurasi Merch' : 'Tambah Merch'}
-        titleEyebrow="Merch Standupindo Cilegon"
+        titleEyebrow="Merch Standupindo Serang"
         size="lg"
       >
         <form onSubmit={(event) => void saveChanges(event)} className="space-y-4">
         {notice && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} />}
         <div>
           <div>
-            <p className="text-sm leading-5 text-slate-600">Satu konfigurasi untuk banner promosi dan tautan toko Standupindo Cilegon.</p>
+            <p className="text-sm leading-5 text-slate-600">Satu konfigurasi untuk banner promosi dan tautan toko Standupindo Serang.</p>
           </div>
         </div>
         <section className="space-y-4">
@@ -292,7 +292,7 @@ export function MerchAdminPage({ settings, onSaved }: { settings: SiteSettings; 
 
           <div>
             <label htmlFor="merch-title" className="label-field">Judul</label>
-            <input id="merch-title" value={form.title} maxLength={100} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="input-field" placeholder="Contoh: Koleksi Merch Standupindo Cilegon" />
+            <input id="merch-title" value={form.title} maxLength={100} onChange={(event) => setForm((current) => ({ ...current, title: event.target.value }))} className="input-field" placeholder="Contoh: Koleksi Merch Standupindo Serang" />
           </div>
           <div>
             <label htmlFor="merch-description" className="label-field">Deskripsi Singkat</label>

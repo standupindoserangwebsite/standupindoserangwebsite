@@ -1,6 +1,6 @@
-# Standupindo Community Website
+# Standupindo Serang Community Website
 
-Website komunitas Standupindo Cilegon berbasis React, Vite, TypeScript, dan Supabase.
+Website komunitas Standupindo Serang di Kota Serang, Banten, berbasis React, Vite, TypeScript, dan Supabase.
 
 Project ini sudah dapat dideploy sebagai static website dan dapat diclone untuk komunitas Standupindo di kota lain.
 

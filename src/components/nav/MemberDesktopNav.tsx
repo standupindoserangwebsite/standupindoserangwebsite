@@ -1,4 +1,4 @@
-import { ClipboardCheck, ClipboardList, House, Menu, Mic, UserRound } from 'lucide-react';
+import { BookOpen, ClipboardCheck, ClipboardList, House, Menu, Mic, UserRound } from 'lucide-react';
 import type { Router } from '@/lib/router';
 import { MemberNotificationBell } from '@/components/nav/MemberNotificationBell';
 import { useMemberNotificationCounts } from '@/components/nav/member-notification-counts';
@@ -8,6 +8,7 @@ import type { SiteSettings } from '@/lib/types';
 const LINKS = [
   { to: '/member', label: 'Home', icon: House },
   { to: '/member/open-mic', label: 'Open Mic', icon: Mic },
+  { to: '/member/materials', label: 'Buku Materi', icon: BookOpen },
   { to: '/member/profile', label: 'Profile', icon: UserRound },
   { to: '/member/evaluations', label: 'Evaluasi', icon: ClipboardList },
   { to: '/member/more', label: 'More', icon: Menu },
@@ -18,17 +19,26 @@ export function MemberDesktopNav({ router, settings, sticky = true, compact = fa
   const { openMic: openMicNotifications, evaluations: evaluationNotifications } = useMemberNotificationCounts();
   const links = isEvaluator ? [...LINKS.slice(0, 2), { to: '/evaluator', label: 'Evaluator', icon: ClipboardCheck }, ...LINKS.slice(2)] : LINKS;
   const isActive = (to: string) => {
-    if (to === '/member') return router.path === '/member';
+    if (to === '/member') return router.path === '/member' || router.path === '/member/komika-recap';
+    if (to === '/member/open-mic') {
+      return router.path === to
+        || router.path.startsWith(`${to}/`)
+        || router.path === '/member/open-mic-history';
+    }
+    if (to === '/member/more') {
+      const morePaths = ['/member/more', '/member/help', '/member/roles', '/member/settings'];
+      return morePaths.some((path) => router.path === path || router.path.startsWith(`${path}/`));
+    }
     return router.path === to || router.path.startsWith(`${to}/`);
   };
 
   return (
-    <header className={`${sticky ? 'sticky top-0' : 'relative'} z-40 overflow-visible border-b border-blue-800/60 bg-blue-700 shadow-[0_6px_24px_rgba(29,78,216,0.22)] before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-blue-300`}>
+    <header className={`${sticky ? 'sticky top-0' : 'relative'} z-40 overflow-visible border-b border-blue-800/60 bg-blue-700 shadow-[0_6px_24px_rgba(216,29,48,0.22)] before:absolute before:inset-x-0 before:top-0 before:h-0.5 before:bg-blue-300`}>
       <div className={`container-app flex items-center justify-between ${compact ? 'h-14 md:h-16' : 'h-16 md:h-[4.5rem]'}`}>
         <button onClick={() => router.navigate('/member')} className="group flex min-w-0 items-center gap-2.5 sm:gap-3" aria-label="Member Area">
-          <span className="relative flex shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(29,94,219,0.1)] transition-transform duration-200 group-hover:scale-[1.03]">
+          <span className="relative flex shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(219,29,48,0.1)] transition-transform duration-200 group-hover:scale-[1.03]">
             <span className="site-brand-logo-light-leak relative isolate block h-12 w-auto overflow-hidden rounded-md sm:h-14">
-              <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt={settings.site_name} className="block h-full w-auto rounded-md object-contain" />
+              <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={settings.site_name} className="block h-full w-auto rounded-md object-contain" />
             </span>
           </span>
           <span className="flex min-w-0 flex-col text-left leading-tight">
@@ -37,7 +47,7 @@ export function MemberDesktopNav({ router, settings, sticky = true, compact = fa
           </span>
         </button>
 
-        <nav className="hidden items-center gap-1 rounded-2xl border border-white/20 bg-blue-800/45 p-1 md:flex">
+        <nav className="hidden items-center gap-1 rounded-2xl border border-white/40 bg-blue-950/50 p-1 shadow-inner md:flex">
           {links.map((item) => {
             const Icon = item.icon;
             const active = isActive(item.to);
@@ -49,15 +59,17 @@ export function MemberDesktopNav({ router, settings, sticky = true, compact = fa
                 key={item.to}
                 type="button"
                 onClick={() => router.navigate(item.to)}
-                className={`inline-flex items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-semibold transition-all duration-200 ${
-                  active ? 'bg-white text-blue-700 shadow-sm' : 'text-blue-50 hover:bg-white/10 hover:text-white'
+                aria-label={item.label}
+                title={item.label}
+                className={`inline-flex items-center gap-1.5 rounded-xl px-2.5 py-2 text-xs font-bold transition-all duration-200 lg:gap-2 lg:px-3.5 lg:text-sm ${
+                  active ? 'bg-white text-blue-700 shadow-md ring-1 ring-white/70' : 'text-white hover:bg-white/20'
                 }`}
               >
                 <span className="relative inline-flex">
                   <Icon className="h-4 w-4" />
                   {notificationCount > 0 && <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-600 px-1 text-[9px] font-extrabold text-white">{notificationCount > 99 ? '99+' : notificationCount}</span>}
                 </span>
-                <span>{item.label}</span>
+                <span className="hidden lg:inline">{item.label}</span>
               </button>
             );
           })}

@@ -40,7 +40,7 @@ export function KomikaPage({ router }: { router: Router }) {
 
   return (
     <div className="animate-fade-in">
-      <PageHeader router={router} title="Komika" subtitle="Kenali komika dan talent Standupindo Cilegon." />
+      <PageHeader router={router} title="Komika" subtitle="Kenali komika dan talent Standupindo Serang." />
 
       <div className="container-app py-8 space-y-6">
         <div className="relative">

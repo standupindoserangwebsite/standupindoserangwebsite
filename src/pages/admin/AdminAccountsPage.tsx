@@ -5,13 +5,12 @@ import { AdminModal as Modal } from '@/components/admin/AdminModal';
 import { WorkspacePageHeader } from '@/components/admin/WorkspacePageHeader';
 import type { StatusBannerVariant } from '@/components/ui/StatusBanner';
 
-type AdminRole = 'admin' | 'open_mic_admin' | 'event_admin' | 'admin_ticket' | 'admin_qr';
+type AdminRole = 'open_mic_admin' | 'event_admin' | 'admin_ticket' | 'admin_qr';
 interface AdminAccount { id: string; email?: string; full_name: string; whatsapp: string; created_at: string; active: boolean; role: AdminRole; scopes?: Array<{ event_id: string | null; scope_all: boolean }>; }
 interface AdminEvent { id: string; title: string; date: string; }
 
-const ROLE_LABELS: Record<AdminRole, string> = { admin: 'Admin Penuh', open_mic_admin: 'Admin Open Mic', event_admin: 'Admin Event', admin_ticket: 'Admin Tiket', admin_qr: 'Admin QR Scanner' };
+const ROLE_LABELS: Record<AdminRole, string> = { open_mic_admin: 'Admin Open Mic', event_admin: 'Admin Event', admin_ticket: 'Admin Tiket', admin_qr: 'Admin QR Scanner' };
 const ROLE_DESCRIPTIONS: Record<AdminRole, string> = {
-  admin: 'Akses penuh seluruh panel admin',
   open_mic_admin: 'Mengelola Open Mic dan anggota',
   event_admin: 'Mengelola Event dan operasional',
   admin_ticket: 'Mengelola tiket sesuai cakupan Event',
@@ -31,7 +30,7 @@ async function getFunctionErrorMessage(error: { message: string; context?: unkno
   return error.message || fallback;
 }
 
-export function AdminAccountsPage({ onNotice, creatorRole = 'admin' }: { onNotice: (message: string, variant: StatusBannerVariant) => void; creatorRole?: 'admin' | 'event_admin' }) {
+export function AdminAccountsPage({ onNotice }: { onNotice: (message: string, variant: StatusBannerVariant) => void }) {
   const [accounts, setAccounts] = useState<AdminAccount[]>([]);
   const [events, setEvents] = useState<AdminEvent[]>([]);
   const [email, setEmail] = useState('');
@@ -51,7 +50,7 @@ export function AdminAccountsPage({ onNotice, creatorRole = 'admin' }: { onNotic
   const [profileSaving, setProfileSaving] = useState(false);
   const [search, setSearch] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [role, setRole] = useState<AdminRole>(creatorRole === 'event_admin' ? 'admin_ticket' : 'open_mic_admin');
+  const [role, setRole] = useState<AdminRole>('open_mic_admin');
   const [scopeMode, setScopeMode] = useState<'all' | 'selected'>('all');
   const [selectedEventIds, setSelectedEventIds] = useState<string[]>([]);
   const [eventDropdownOpen, setEventDropdownOpen] = useState(false);
@@ -210,7 +209,7 @@ export function AdminAccountsPage({ onNotice, creatorRole = 'admin' }: { onNotic
 
   return (
     <div className="space-y-5">
-      <WorkspacePageHeader eyebrow="Menu Lainnya" title="Akun Admin" subtitle={creatorRole === 'event_admin' ? 'Buat dan kelola akun Admin Tiket serta Admin QR Scanner.' : 'Buat dan kelola akun admin operasional.'} action={<button type="button" onClick={() => setCreateModalOpen(true)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 shadow-sm transition hover:bg-blue-50" aria-label="Tambah Akun Admin" title="Tambah Akun Admin"><Plus className="h-5 w-5" /></button>} />
+      <WorkspacePageHeader eyebrow="Menu Lainnya" title="Akun Admin" subtitle="Buat dan kelola akun admin operasional." action={<button type="button" onClick={() => setCreateModalOpen(true)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-blue-700 shadow-sm transition hover:bg-blue-50" aria-label="Tambah Akun Admin" title="Tambah Akun Admin"><Plus className="h-5 w-5" /></button>} />
       <Modal open={createModalOpen} onClose={() => setCreateModalOpen(false)} title="Tambah Akun Admin" titleEyebrow="Akun Operasional" size="lg">
       <form onSubmit={createAccount} className="space-y-4">
         <div className="mb-5 flex items-center gap-3 rounded-2xl bg-blue-50 p-4 text-blue-800 ring-1 ring-blue-100"><KeyRound className="h-5 w-5 shrink-0" /><p className="text-sm font-medium">Akun memakai login Admin yang sama di <strong>/admin/login</strong>.</p></div>
@@ -230,7 +229,7 @@ export function AdminAccountsPage({ onNotice, creatorRole = 'admin' }: { onNotic
               aria-expanded={roleDropdownOpen}
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-50 text-blue-700">
-                {role === 'admin' ? <ShieldCheck className="h-4 w-4" /> : role === 'open_mic_admin' ? <UserRound className="h-4 w-4" /> : role === 'event_admin' ? <CalendarDays className="h-4 w-4" /> : role === 'admin_ticket' ? <Ticket className="h-4 w-4" /> : <ScanLine className="h-4 w-4" />}
+                {role === 'open_mic_admin' ? <UserRound className="h-4 w-4" /> : role === 'event_admin' ? <CalendarDays className="h-4 w-4" /> : role === 'admin_ticket' ? <Ticket className="h-4 w-4" /> : <ScanLine className="h-4 w-4" />}
               </span>
               <span className="min-w-0 flex-1">
                 <span className="block truncate text-sm font-bold text-slate-800">{ROLE_LABELS[role]}</span>
@@ -239,10 +238,9 @@ export function AdminAccountsPage({ onNotice, creatorRole = 'admin' }: { onNotic
               <ChevronDown className={`h-5 w-5 shrink-0 text-slate-500 transition-transform ${roleDropdownOpen ? 'rotate-180 text-blue-600' : ''}`} />
             </button>
             {roleDropdownOpen && (
-              <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_16px_36px_rgba(15,23,42,0.2)]" role="listbox" aria-label="Pilih role admin">
-                {(creatorRole === 'admin' ? ['admin', 'open_mic_admin', 'event_admin', 'admin_ticket', 'admin_qr'] : ['admin_ticket', 'admin_qr']).map((value) => {
-                  const option = value as AdminRole;
-                  const Icon = option === 'admin' ? ShieldCheck : option === 'open_mic_admin' ? UserRound : option === 'event_admin' ? CalendarDays : option === 'admin_ticket' ? Ticket : ScanLine;
+              <div className="absolute inset-x-0 top-full z-40 mt-2 overflow-hidden rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_16px_36px_rgba(42,15,18,0.2)]" role="listbox" aria-label="Pilih role admin">
+                {(['open_mic_admin', 'event_admin', 'admin_ticket', 'admin_qr'] as const).map((option) => {
+                  const Icon = option === 'open_mic_admin' ? UserRound : option === 'event_admin' ? CalendarDays : option === 'admin_ticket' ? Ticket : ScanLine;
                   const selected = role === option;
                   return (
                     <button key={option} type="button" role="option" aria-selected={selected} onClick={() => { setRole(option); setRoleDropdownOpen(false); }} className={`flex min-h-12 w-full items-center gap-3 rounded-xl px-3 py-2 text-left transition ${selected ? 'bg-blue-50 text-blue-800' : 'text-slate-700 hover:bg-slate-50'}`}>
@@ -266,7 +264,7 @@ export function AdminAccountsPage({ onNotice, creatorRole = 'admin' }: { onNotic
               </span>
               <ChevronDown className={`h-4 w-4 shrink-0 text-slate-500 transition-transform ${eventDropdownOpen ? 'rotate-180' : ''}`} />
             </button>
-            {eventDropdownOpen && <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_16px_36px_rgba(15,23,42,0.2)]">
+            {eventDropdownOpen && <div className="absolute left-0 right-0 top-full z-30 mt-2 overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_16px_36px_rgba(42,15,18,0.2)]">
               <div className="border-b border-slate-100 p-2.5">
                 <div className="relative">
                   <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/lib/auth-context';
+import { loadMemberKomikaProfile } from '@/lib/member-profile';
 import { MemberNotificationCountsContext, useMemberNotificationCounts } from '@/components/nav/member-notification-counts';
 import { NotificationInbox, type NotificationInboxItem } from '@/components/nav/NotificationInbox';
 
@@ -68,7 +69,7 @@ export function MemberNotificationBell({ router }: { router: import('@/lib/route
     setLoading(true);
     setLoadError(undefined);
     try {
-      const { data: profile, error: profileError } = await supabase.from('komika').select('id').eq('user_id', user.id).maybeSingle();
+      const { profile, error: profileError } = await loadMemberKomikaProfile();
       if (profileError) throw profileError;
       if (!profile?.id) {
         setItems([]);

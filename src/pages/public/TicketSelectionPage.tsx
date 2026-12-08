@@ -98,7 +98,7 @@ export function TicketSelectionPage({ router, slug }: Props) {
     <div className="animate-fade-in">
       <PageHeader router={router} title="Akses Acara" subtitle={event.title} backTo={backToEvent} />
       <div className="container-app space-y-6 py-6 sm:py-8">
-        <section className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_8px_22px_rgba(15,23,42,0.05)]">
+        <section className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_8px_22px_rgba(42,15,18,0.05)]">
           <div className="flex items-center gap-3 border-b border-slate-100 bg-gradient-to-r from-blue-50/80 to-white px-4 py-4 sm:gap-4 sm:px-5">
             {event.poster ? (
               <img src={event.poster} alt={`Poster ${event.title}`} className="h-24 w-[4.5rem] shrink-0 rounded-xl border border-white object-contain shadow-sm sm:h-28 sm:w-20" />
@@ -135,9 +135,9 @@ export function TicketSelectionPage({ router, slug }: Props) {
                   const soldOut = ticket.sold_out;
                   const temporarilyUnavailable = ticket.temporarily_unavailable;
                   return (
-                    <article key={ticket.id} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_6px_18px_rgba(15,23,42,0.045)] transition hover:border-blue-200 hover:shadow-[0_10px_24px_rgba(37,99,235,0.1)]">
+                    <article key={ticket.id} className="overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-[0_6px_18px_rgba(42,15,18,0.045)] transition hover:border-blue-200 hover:shadow-[0_10px_24px_rgba(235,37,57,0.1)]">
                       <div className="flex items-start gap-3 bg-gradient-to-r from-blue-50/80 via-white to-white p-4 sm:items-center sm:gap-4 sm:p-5">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-[0_5px_12px_rgba(37,99,235,0.22)]"><Ticket className="h-5 w-5" /></span>
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-blue-600 text-white shadow-[0_5px_12px_rgba(235,37,57,0.22)]"><Ticket className="h-5 w-5" /></span>
                         <div className="min-w-0 flex-1">
                           <p className="text-[10px] font-extrabold uppercase tracking-[0.13em] text-blue-700">Kategori Tiket</p>
                           <h3 className="mt-0.5 break-words text-base font-extrabold text-slate-900 sm:text-lg">{ticket.name}</h3>

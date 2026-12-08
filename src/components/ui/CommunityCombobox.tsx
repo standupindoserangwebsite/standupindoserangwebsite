@@ -86,7 +86,7 @@ export function CommunityCombobox({ id, value, onChange, required, placeholder, 
       </div>
 
       {open && (
-        <div id={`${id}-options`} role="listbox" className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_18px_40px_rgba(15,23,42,0.14)]">
+        <div id={`${id}-options`} role="listbox" className="absolute z-30 mt-2 max-h-64 w-full overflow-y-auto rounded-2xl border border-blue-100 bg-white p-1.5 shadow-[0_18px_40px_rgba(42,15,18,0.14)]">
           {filteredOptions.length > 0 ? filteredOptions.map((option, index) => (
             <button
               key={option}

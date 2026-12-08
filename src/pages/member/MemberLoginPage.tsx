@@ -65,9 +65,9 @@ export function MemberLoginPage({ router }: { router: Router }) {
     <div className="member-login-page flex min-h-screen items-center justify-center px-4">
       <div className="w-full max-w-md animate-scale-in">
         <div className="mb-6 text-center">
-          <span className="relative mx-auto flex w-fit shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(29,94,219,0.1)]">
+          <span className="relative mx-auto flex w-fit shrink-0 items-center justify-center rounded-lg border border-blue-100 bg-gradient-to-br from-blue-50 to-white p-0.5 shadow-[0_5px_14px_rgba(219,29,48,0.1)]">
             <span className="site-brand-logo-light-leak relative isolate block h-12 w-auto overflow-hidden rounded-md sm:h-14">
-              <img src={settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png'} alt="Logo Standupindo Cilegon" className="block h-full w-auto rounded-md object-contain" />
+              <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="Logo Standupindo Serang" className="block h-full w-auto rounded-md object-contain" />
             </span>
           </span>
           <h1 className="mt-4 text-xl font-extrabold text-white">Member Area</h1>
@@ -108,7 +108,7 @@ export function MemberLoginPage({ router }: { router: Router }) {
           {error && <div role="alert" className="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700 ring-1 ring-red-200">{error}</div>}
 
           {!deviceSwitchPending && <button type="submit" disabled={loading} className="btn-primary w-full !py-3.5">
-            {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-white/40 border-t-white" /> Memproses...</> : 'Masuk ke Member'}
+            {loading ? <><span className="h-4 w-4 animate-spin rounded-full border-2 border-[#3D161C]/30 border-t-[#3D161C]" /> Memproses...</> : 'Masuk ke Member'}
           </button>}
 
           <button type="button" onClick={() => router.navigate('/')} className="flex w-full items-center justify-center gap-1.5 text-sm font-semibold text-slate-500 transition hover:text-blue-700">

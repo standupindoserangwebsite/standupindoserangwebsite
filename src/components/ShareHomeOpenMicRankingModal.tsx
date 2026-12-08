@@ -39,6 +39,7 @@ function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, wi
 function loadLogo(src: string): Promise<HTMLImageElement | null> {
   return new Promise((resolve) => {
     const image = new Image();
+    image.crossOrigin = 'anonymous';
     image.onload = () => resolve(image);
     image.onerror = () => resolve(null);
     image.src = src;
@@ -100,14 +101,14 @@ function drawRankBadge(context: CanvasRenderingContext2D, rank: number, x: numbe
     return;
   }
 
-  context.fillStyle = '#8bc5ef';
+  context.fillStyle = '#efd88b';
   context.beginPath();
   context.arc(x, y, 25, 0, Math.PI * 2);
   context.fill();
-  context.strokeStyle = '#eaf7ff';
+  context.strokeStyle = '#fffaea';
   context.lineWidth = 3;
   context.stroke();
-  context.fillStyle = '#0b2f58';
+  context.fillStyle = '#58460b';
   context.textAlign = 'center';
   context.font = '800 25px Arial, sans-serif';
   context.fillText(String(rank), x, y + 9);
@@ -123,13 +124,13 @@ function drawRankingSection(
   const width = IMAGE_WIDTH - x * 2;
   const sectionHeight = 690;
   roundedRect(context, x, y, width, sectionHeight, 28);
-  context.fillStyle = '#062647';
+  context.fillStyle = '#473806';
   context.fill();
   context.strokeStyle = '#f6d184';
   context.lineWidth = 6;
   context.stroke();
 
-  context.strokeStyle = '#39a9e8';
+  context.strokeStyle = '#e8bf39';
   context.lineWidth = 2;
   roundedRect(context, x + 10, y + 10, width - 20, sectionHeight - 20, 20);
   context.stroke();
@@ -144,10 +145,10 @@ function drawRankingSection(
   roundedRect(context, headerX, headerY, headerWidth, 68, 32);
   context.fillStyle = headerGradient;
   context.fill();
-  context.strokeStyle = '#082947';
+  context.strokeStyle = '#473808';
   context.lineWidth = 4;
   context.stroke();
-  context.fillStyle = '#092b4d';
+  context.fillStyle = '#4d3d09';
   context.font = '900 35px Arial, sans-serif';
   context.textAlign = 'center';
   context.fillText(title, IMAGE_WIDTH / 2, headerY + 45, headerWidth - 36);
@@ -160,11 +161,11 @@ function drawRankingSection(
     const rowY = rowTop + index * (rowHeight + rowGap);
     roundedRect(context, x + 25, rowY, width - 50, rowHeight, 17);
     const rowGradient = context.createLinearGradient(x, rowY, x + width, rowY + rowHeight);
-    rowGradient.addColorStop(0, '#eaf6ff');
-    rowGradient.addColorStop(1, '#cfe9f8');
+    rowGradient.addColorStop(0, '#fffaea');
+    rowGradient.addColorStop(1, '#f8eecf');
     context.fillStyle = rowGradient;
     context.fill();
-    context.strokeStyle = '#48a4d5';
+    context.strokeStyle = '#d5b448';
     context.lineWidth = 2;
     context.stroke();
 
@@ -174,28 +175,28 @@ function drawRankingSection(
       const textX = x + 112;
       const rightTextX = x + width - 34;
       context.textAlign = 'left';
-      context.fillStyle = '#0f172a';
+      context.fillStyle = '#2a0f12';
       context.font = '800 29px Arial, sans-serif';
       context.fillText(entry.stageName, textX, rowY + 33, width - 360);
-      context.fillStyle = '#183653';
+      context.fillStyle = '#534518';
       context.font = '600 19px Arial, sans-serif';
       context.fillText(entry.community?.trim() || 'Komunitas tidak dicantumkan', textX, rowY + 57, width - 360);
       const instagramHandle = getInstagramHandle(entry.instagram);
       if (instagramHandle) {
-        context.fillStyle = '#155e9a';
+        context.fillStyle = '#9a7b15';
         context.font = '700 18px Arial, sans-serif';
         context.fillText(instagramHandle, textX, rowY + 82, width - 360);
       }
       context.textAlign = 'right';
-      context.fillStyle = '#082b52';
+      context.fillStyle = '#524108';
       context.font = '900 36px Arial, sans-serif';
       context.fillText(`${entry.appearances}x`, rightTextX, rowY + 53);
-      context.fillStyle = '#254867';
+      context.fillStyle = '#675825';
       context.font = '800 20px Arial, sans-serif';
       context.fillText('TAMPIL', rightTextX, rowY + 82);
     } else {
       context.textAlign = 'left';
-      context.fillStyle = '#183653';
+      context.fillStyle = '#534518';
       context.font = '600 24px Arial, sans-serif';
       context.fillText('Belum ada data ranking', x + 112, rowY + 60);
     }
@@ -210,12 +211,12 @@ async function createRankingImage(rankings: Record<RankingCategory, RankingShare
   if (!context) throw new Error('Gambar ringkasan tidak dapat dibuat di perangkat ini.');
 
   const gradient = context.createLinearGradient(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
-  gradient.addColorStop(0, '#172554');
-  gradient.addColorStop(0.48, '#0b1f44');
-  gradient.addColorStop(1, '#06142f');
+  gradient.addColorStop(0, '#54171d');
+  gradient.addColorStop(0.48, '#440b11');
+  gradient.addColorStop(1, '#2f060a');
   context.fillStyle = gradient;
   context.fillRect(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
-  context.strokeStyle = 'rgba(139, 207, 240, 0.13)';
+  context.strokeStyle = 'rgba(240,216,139,0.13)';
   context.lineWidth = 2;
   for (let x = -500; x < IMAGE_WIDTH + 500; x += 180) {
     context.beginPath();
@@ -224,8 +225,8 @@ async function createRankingImage(rankings: Record<RankingCategory, RankingShare
     context.stroke();
   }
   const glow = context.createRadialGradient(IMAGE_WIDTH / 2, 740, 120, IMAGE_WIDTH / 2, 740, 900);
-  glow.addColorStop(0, 'rgba(37, 99, 235, 0.2)');
-  glow.addColorStop(1, 'rgba(5, 28, 54, 0)');
+  glow.addColorStop(0, 'rgba(235,37,57,0.2)');
+  glow.addColorStop(1, 'rgba(54,43,5,0)');
   context.fillStyle = glow;
   context.fillRect(0, 0, IMAGE_WIDTH, IMAGE_HEIGHT);
 
@@ -241,17 +242,17 @@ async function createRankingImage(rankings: Record<RankingCategory, RankingShare
     const cardX = (IMAGE_WIDTH - cardWidth) / 2;
     const cardY = 10;
     context.save();
-    context.shadowColor = 'rgba(0, 0, 0, 0.3)';
+    context.shadowColor = 'rgba(0,0,0,0.3)';
     context.shadowBlur = 18;
     roundedRect(context, cardX, cardY, cardWidth, cardHeight, 20);
-    context.fillStyle = '#f8fafc';
+    context.fillStyle = '#fcfbf8';
     context.fill();
     context.strokeStyle = '#f3c86f';
     context.lineWidth = 4;
     context.stroke();
     context.restore();
     context.save();
-    context.shadowColor = 'rgba(0, 0, 0, 0.28)';
+    context.shadowColor = 'rgba(0,0,0,0.28)';
     context.shadowBlur = 20;
     context.drawImage(logo, cardX + logoPadding, cardY + logoPadding, logoWidth, logoHeight);
     context.restore();
@@ -259,11 +260,11 @@ async function createRankingImage(rankings: Record<RankingCategory, RankingShare
 
   context.textAlign = 'center';
   context.lineJoin = 'round';
-  context.strokeStyle = '#061a2b';
+  context.strokeStyle = '#2b2206';
   context.lineWidth = 12;
   context.font = '900 62px Arial, sans-serif';
   context.strokeText('KOMIKA TERAJIN', IMAGE_WIDTH / 2, 232, IMAGE_WIDTH - 70);
-  context.fillStyle = '#f3f8ff';
+  context.fillStyle = '#fff3f4';
   context.fillText('KOMIKA TERAJIN', IMAGE_WIDTH / 2, 232, IMAGE_WIDTH - 70);
   context.strokeStyle = '#351f0c';
   context.lineWidth = 13;
@@ -274,13 +275,13 @@ async function createRankingImage(rankings: Record<RankingCategory, RankingShare
   titleGradient.addColorStop(1, '#e9a83b');
   context.fillStyle = titleGradient;
   context.fillText('OPEN MIC', IMAGE_WIDTH / 2, 306, IMAGE_WIDTH - 80);
-  context.fillStyle = '#f5f8fc';
+  context.fillStyle = '#fcf5f6';
   context.font = '700 27px Arial, sans-serif';
   context.fillText(`RINGKASAN RANKING TAHUN ${year}`, IMAGE_WIDTH / 2, 350);
 
   drawRankingSection(context, 'KOMIKA MEMBER', rankings.member, 390);
   drawRankingSection(context, 'KOMIKA LAINNYA', rankings['non-member'], 1110);
-  context.fillStyle = '#d7eafb';
+  context.fillStyle = '#fbf3d7';
   context.textAlign = 'center';
   context.font = '700 23px Arial, sans-serif';
   context.fillText('BERDASARKAN KEHADIRAN OPEN MIC YANG TERCATAT', IMAGE_WIDTH / 2, 1855);
@@ -318,7 +319,7 @@ export function ShareHomeOpenMicRankingModal({ open, onClose, rankings, year }: 
     setError('');
     setFeedback('');
     setImage(null);
-    void createRankingImage(rankings, year, window.location.origin, settings.logo_url ?? '/assets/images/Logo%20Standupindo%20Cilegon%20Biru.png')
+    void createRankingImage(rankings, year, window.location.origin, settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png')
       .then((blob) => {
         generatedImage = { blob, url: URL.createObjectURL(blob) };
         if (active) setImage(generatedImage);
@@ -359,7 +360,7 @@ export function ShareHomeOpenMicRankingModal({ open, onClose, rankings, year }: 
     setFeedback('');
     try {
       await navigator.share({
-        title: `Komika Terajin Open Mic ${year} — Standupindo Cilegon`,
+        title: `Komika Terajin Open Mic ${year} — Standupindo Serang`,
         text: `Ringkasan ranking 5 Komika Member dan 5 Komika Lainnya berdasarkan kehadiran Open Mic yang tercatat.\n${window.location.origin}/`,
         files: [file],
       });

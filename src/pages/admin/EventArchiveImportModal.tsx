@@ -192,7 +192,7 @@ export function EventArchiveImportModal({ open, onClose, onImported }: { open: b
 
         <div className="space-y-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-relaxed text-amber-950">
           <p><strong>Aturan pencocokan:</strong> nama harus cocok dengan nama panggung member; “Reza” tetap eksternal, “Devan” dipetakan ke Devan Yulio, “Robi Bojo” dan “Alfarobi” ke Mang Obi, “Diliana” ke Dili, serta “Masjol” ke Mas Jol. Nama yang tidak cocok disimpan sebagai pengisi eksternal pada lineup Event.</p>
-          <p><strong>Catatan arsip:</strong> kota default Cilegon (judul yang jelas menyebut Serang memakai Serang), serta keterangan 27 peserta Audisi Recomic 6 masuk deskripsi Event.</p>
+          <p><strong>Catatan arsip:</strong> kota default Serang, serta keterangan 27 peserta Audisi Recomic 6 masuk deskripsi Event.</p>
           <p><strong>Peran ganda:</strong> satu kartu lineup memakai peran utama; semua peran sumber dicatat dalam deskripsi Event dan riwayat member.</p>
         </div>
 

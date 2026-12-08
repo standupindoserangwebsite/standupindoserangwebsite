@@ -144,7 +144,7 @@ export function parseEventArchive(text: string): ArchiveParseResult {
         roles: roles.sort((first, second) => ROLE_PRIORITY[first] - ROLE_PRIORITY[second]),
       }));
       const time = current.time || '19.30';
-      const city = current.city || (/\broadshow\s+serang\b/i.test(current.title) ? 'Serang' : 'Cilegon');
+      const city = current.city || 'Serang';
       events.push({
         sourceNumber: current.sourceNumber,
         title: current.title,

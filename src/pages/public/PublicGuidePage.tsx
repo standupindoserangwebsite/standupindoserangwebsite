@@ -223,13 +223,13 @@ const QUESTIONS: Record<GuideSection, Array<[string, ReactNode]>> = {
       <>
         Belum. Setelah bukti dikirim, status pesanan menjadi <strong>“Menunggu Verifikasi”</strong>.
         <br /><br />
-        Setelah admin menyetujui pembayaran dan status pesanan menjadi <strong>Lunas</strong>, tiket digital dan Kode Akses dikirim melalui email atas nama Standupindo Cilegon. Periksa folder Spam atau Promosi jika email belum ditemukan.
+        Setelah admin menyetujui pembayaran dan status pesanan menjadi <strong>Lunas</strong>, tiket digital dan Kode Akses dikirim melalui email atas nama Standupindo Serang. Periksa folder Spam atau Promosi jika email belum ditemukan.
       </>,
     ],
     [
       'Di mana memasukkan Kode Akses?',
       <>
-        Buka halaman <strong>Akses Tiket</strong> atau “Tiket Saya” di /tiket. Masukkan nomor WhatsApp pemesan dan Kode Akses dari email atas nama Standupindo Cilegon.
+        Buka halaman <strong>Akses Tiket</strong> atau “Tiket Saya” di /tiket. Masukkan nomor WhatsApp pemesan dan Kode Akses dari email atas nama Standupindo Serang.
         <br /><br />
         Jika email tidak ada di Kotak Masuk, periksa folder Spam atau Promosi.
       </>,
@@ -252,9 +252,9 @@ export function PublicGuidePage({ router }: { router: Router }) {
       <PageHeader router={router} title="Panduan & FAQ" subtitle="Langkah jelas untuk daftar Open Mic dan membeli tiket Event." />
 
       <div className="container-app space-y-6 pb-[calc(6.5rem+var(--safe-bottom))] pt-5 sm:space-y-8 sm:py-8">
-        <section className="mx-auto max-w-4xl overflow-hidden rounded-[24px] border border-blue-100 bg-white p-4 shadow-[0_12px_32px_rgba(15,23,42,0.06)] sm:rounded-[28px] sm:p-7">
+        <section className="mx-auto max-w-4xl overflow-hidden rounded-[24px] border border-blue-100 bg-white p-4 shadow-[0_12px_32px_rgba(42,15,18,0.06)] sm:rounded-[28px] sm:p-7">
           <div className="flex items-center gap-3.5 sm:gap-4">
-            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-gradient-to-br from-blue-700 to-blue-500 text-white shadow-[0_6px_14px_rgba(29,78,216,0.2)] sm:h-12 sm:w-12">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-[15px] bg-gradient-to-br from-blue-700 to-blue-500 text-white shadow-[0_6px_14px_rgba(216,29,48,0.2)] sm:h-12 sm:w-12">
               <ClipboardCheck className="h-5 w-5 sm:h-6 sm:w-6" />
             </span>
             <div className="min-w-0">
@@ -265,7 +265,7 @@ export function PublicGuidePage({ router }: { router: Router }) {
           </div>
 
           <div ref={guideTabsRef} data-sliding-indicator-theme="blue-700" className="relative isolate mt-4 grid grid-cols-2 gap-1.5 rounded-2xl bg-slate-100 p-1.5 sm:mt-5 sm:gap-2" role="group" aria-label="Pilih panduan">
-            <SlidingTabIndicator trackRef={guideTabsRef} activeId={section} className="rounded-xl bg-blue-700 shadow-[0_4px_10px_rgba(29,78,216,0.2)]" />
+            <SlidingTabIndicator trackRef={guideTabsRef} activeId={section} className="rounded-xl bg-blue-700 shadow-[0_4px_10px_rgba(216,29,48,0.2)]" />
             <button
               id="guide-tab-open-mic"
               type="button"
@@ -309,10 +309,10 @@ export function PublicGuidePage({ router }: { router: Router }) {
                 style={{ transitionDelay: `${(index % 4) * 140}ms` }}
               >
                 {index < steps.length - 1 && <span aria-hidden="true" className="guide-step-line absolute bottom-[-11px] left-[18px] top-[42px] w-[2px] rounded-full bg-blue-500 sm:bottom-[-15px] sm:left-[25px] sm:top-[52px]" />}
-                <span className="relative z-10 flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px] border-2 border-blue-200 bg-blue-50 text-blue-700 shadow-[0_3px_10px_rgba(37,99,235,0.12)] sm:h-[52px] sm:w-[52px] sm:rounded-2xl">
+                <span className="relative z-10 flex h-[38px] w-[38px] shrink-0 items-center justify-center rounded-[13px] border-2 border-blue-200 bg-blue-50 text-blue-700 shadow-[0_3px_10px_rgba(235,37,57,0.12)] sm:h-[52px] sm:w-[52px] sm:rounded-2xl">
                   <Icon className="h-[18px] w-[18px] sm:h-6 sm:w-6" />
                 </span>
-                <div className="min-w-0 flex-1 rounded-2xl border border-slate-200 border-l-[3px] border-l-blue-500 bg-white p-3.5 shadow-[0_8px_22px_rgba(15,23,42,0.07)] transition-colors hover:border-blue-200 hover:border-l-blue-500 sm:p-5">
+                <div className="min-w-0 flex-1 rounded-2xl border border-slate-200 border-l-[3px] border-l-blue-500 bg-white p-3.5 shadow-[0_8px_22px_rgba(42,15,18,0.07)] transition-colors hover:border-blue-200 hover:border-l-blue-500 sm:p-5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <h3 className="flex min-w-0 flex-1 gap-2 text-[13px] font-extrabold leading-5 text-slate-950 sm:text-base">
                       <span className="shrink-0 font-black text-blue-700">{String(index + 1).padStart(2, '0')}</span>
@@ -333,7 +333,7 @@ export function PublicGuidePage({ router }: { router: Router }) {
             </div>
             <div className="space-y-2.5">
               {questions.map(([question, answer]) => (
-                <details key={question} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm open:border-blue-200 open:shadow-[0_8px_22px_rgba(37,99,235,0.07)]">
+                <details key={question} className="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm open:border-blue-200 open:shadow-[0_8px_22px_rgba(235,37,57,0.07)]">
                   <summary className="flex min-h-14 cursor-pointer list-none items-center gap-3 px-4 py-3.5 text-sm font-bold leading-5 text-slate-900 marker:hidden [&::-webkit-details-marker]:hidden">
                     <span className="min-w-0 flex-1">{question}</span>
                     <ChevronDown className="h-4 w-4 shrink-0 text-slate-400 transition-transform group-open:rotate-180 group-open:text-blue-700" />

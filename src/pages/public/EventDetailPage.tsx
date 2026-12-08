@@ -265,10 +265,10 @@ export function EventDetailPage({ router, slug }: Props) {
 
         setPageMetadata({
           path: `/event/${encodeURIComponent(ev.slug)}`,
-          title: `${ev.title} | Event Stand Up Comedy Cilegon | Standupindo Cilegon`,
+          title: `${ev.title} | Event Stand Up Comedy Serang | Standupindo Serang`,
           description: seoDescription(ev.description, hasTicketOfferings
-            ? `${ev.title} di ${ev.venue}, ${ev.location}. Lihat jadwal, informasi acara, dan tiket yang tersedia bersama Standupindo Cilegon.`
-            : `${ev.title} di ${ev.venue}, ${ev.location}. Lihat jadwal dan informasi acara bersama Standupindo Cilegon.`),
+            ? `${ev.title} di ${ev.venue}, ${ev.location}. Lihat jadwal, informasi acara, dan tiket yang tersedia bersama Standupindo Serang.`
+            : `${ev.title} di ${ev.venue}, ${ev.location}. Lihat jadwal dan informasi acara bersama Standupindo Serang.`),
           image: ev.poster,
         });
       }
@@ -308,10 +308,10 @@ export function EventDetailPage({ router, slug }: Props) {
   const pageUrl = `${window.location.origin}/event/${event.slug}`;
   const currentStatus = getEventStatus(event.status, event.date);
   const shareMessage = currentStatus === 'completed'
-    ? `Terima kasih sudah menjadi bagian dari keseruan *${event.title}* bersama Standupindo Cilegon! 🙌\n\nKenangan dan informasi lengkap event:\n${pageUrl}`
+    ? `Terima kasih sudah menjadi bagian dari keseruan *${event.title}* bersama Standupindo Serang! 🙌\n\nKenangan dan informasi lengkap event:\n${pageUrl}`
     : currentStatus === 'upcoming'
       ? `🔥 SIAP-SIAP KETAWA!\n\n*${event.title}* bakal hadir di *${event.venue}${event.location ? `, ${event.location}` : ''}*!\n\n📅 ${formatDate(event.date)}\n⏰ *${event.time} WIB*\n\n🎟️ Tiket & info lengkap:\n${pageUrl}`
-      : `Informasi *${event.title}* bersama Standupindo Cilegon.\n\nEvent ini dibatalkan. Informasi selengkapnya:\n${pageUrl}`;
+      : `Informasi *${event.title}* bersama Standupindo Serang.\n\nEvent ini dibatalkan. Informasi selengkapnya:\n${pageUrl}`;
   const documentationPhotos = [
     ...(event.poster ? [event.poster] : []),
     ...(event.documentation_photos ?? []),
@@ -362,14 +362,14 @@ export function EventDetailPage({ router, slug }: Props) {
                 <StatusBadge status={currentStatus} />
               </span>
               <ShareButton
-                title={`${event.title} — Standupindo Cilegon`}
+                title={`${event.title} — Standupindo Serang`}
                 text={shareMessage}
                 url={pageUrl}
                 image={event.poster}
                 className="!rounded-lg !border-amber-300 !bg-amber-400 !p-2 !shadow-sm hover:!border-amber-200 hover:!bg-amber-300 [&>svg]:!text-slate-950"
               />
             </div>
-            <div className="space-y-0 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm text-slate-600 shadow-[0_8px_22px_rgba(15,23,42,0.05)]">
+            <div className="space-y-0 overflow-hidden rounded-2xl border border-slate-200 bg-white text-sm text-slate-600 shadow-[0_8px_22px_rgba(42,15,18,0.05)]">
               <div className="flex items-center gap-2.5 px-3.5 py-3"><Calendar className="h-5 w-5 shrink-0 text-blue-600" /> <span>{formatDate(event.date)}</span></div>
               <div className="flex items-center gap-2.5 border-t border-slate-100 px-3.5 py-3"><Clock className="h-5 w-5 shrink-0 text-blue-600" /> <span>{event.time} WIB</span></div>
               <div className="border-t border-slate-100"><LocationMapPanel venue={event.venue} location={event.location} mapsUrl={event.maps_url} title={event.title} completed={currentStatus === 'completed'} locationClassName="items-center gap-2.5 !rounded-none !border-0 !shadow-none !px-3.5 !py-3" /></div>
@@ -383,7 +383,7 @@ export function EventDetailPage({ router, slug }: Props) {
             {currentStatus === 'upcoming' && (
               <div className="space-y-2">
                 {tickets.length > 0 && (
-                  <button type="button" onClick={() => router.navigate(`/event/${event.slug}/tiket`)} className="btn-primary event-ticket-light-leak group hidden w-full !min-h-[4.5rem] items-center justify-between !rounded-2xl !bg-gradient-to-r !from-blue-700 !via-blue-600 !to-indigo-600 !px-5 !py-3 text-left shadow-[0_12px_26px_rgba(37,99,235,0.36)] ring-1 ring-blue-500/30 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(37,99,235,0.44)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99] md:flex">
+                  <button type="button" onClick={() => router.navigate(`/event/${event.slug}/tiket`)} className="btn-primary event-ticket-light-leak group hidden w-full !min-h-[4.5rem] items-center justify-between !rounded-2xl !bg-gradient-to-r !from-blue-700 !via-blue-600 !to-indigo-600 !px-5 !py-3 text-left shadow-[0_12px_26px_rgba(235,37,57,0.36)] ring-1 ring-blue-500/30 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_32px_rgba(235,37,57,0.44)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99] md:flex">
                     <span className="min-w-0">
                       <span className="block text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-100">{cheapestTicketPrice === null ? 'Informasi Tiket' : 'Harga Online Mulai Dari'}</span>
                       <span className="mt-0.5 block text-xl font-black leading-tight text-white">{cheapestTicketPrice === null ? 'Lihat status kategori' : formatPrice(cheapestTicketPrice)}</span>
@@ -400,7 +400,7 @@ export function EventDetailPage({ router, slug }: Props) {
         {currentStatus === 'upcoming' && tickets.length > 0 && createPortal(
           <div className="fixed inset-x-0 z-30 px-4 md:hidden" style={{ bottom: 'var(--mobile-nav-clearance, calc(7.5rem + var(--safe-bottom)))' }}>
             <div className="mx-auto max-w-3xl">
-              <button type="button" onClick={() => router.navigate(`/event/${event.slug}/tiket`)} className="btn-primary event-ticket-light-leak group flex w-full !min-h-[4rem] items-center justify-between !rounded-2xl !bg-gradient-to-r !from-blue-700 !via-blue-600 !to-indigo-600 !px-4 !py-2.5 text-left shadow-[0_12px_30px_rgba(29,78,216,0.46)] ring-1 ring-white/30 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(29,78,216,0.54)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99]">
+              <button type="button" onClick={() => router.navigate(`/event/${event.slug}/tiket`)} className="btn-primary event-ticket-light-leak group flex w-full !min-h-[4rem] items-center justify-between !rounded-2xl !bg-gradient-to-r !from-blue-700 !via-blue-600 !to-indigo-600 !px-4 !py-2.5 text-left shadow-[0_12px_30px_rgba(216,29,48,0.46)] ring-1 ring-white/30 transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_36px_rgba(216,29,48,0.54)] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-blue-300 focus-visible:ring-offset-2 active:translate-y-0 active:scale-[0.99]">
                 <span className="min-w-0">
                   <span className="block text-[9px] font-extrabold uppercase tracking-[0.14em] text-blue-100">{cheapestTicketPrice === null ? 'Informasi Tiket' : 'Harga Online Mulai Dari'}</span>
                   <span className="block text-lg font-black leading-tight text-white">{cheapestTicketPrice === null ? 'Lihat status kategori' : formatPrice(cheapestTicketPrice)}</span>
@@ -413,9 +413,9 @@ export function EventDetailPage({ router, slug }: Props) {
         )}
 
         <section data-scroll-reveal className="scroll-reveal !mt-3">
-          <div className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-[0_8px_24px_rgba(15,23,42,0.05)]">
+          <div className="overflow-hidden rounded-2xl border border-slate-300 bg-white shadow-[0_8px_24px_rgba(42,15,18,0.05)]">
             <div ref={infoTabsRef} data-sliding-indicator-theme="blue-600" className="relative isolate flex gap-1 bg-slate-100 p-1" role="tablist" aria-label="Informasi event">
-            <SlidingTabIndicator trackRef={infoTabsRef} activeId={infoTab} className="rounded-xl bg-blue-600 shadow-[0_6px_14px_rgba(37,99,235,0.24)]" />
+            <SlidingTabIndicator trackRef={infoTabsRef} activeId={infoTab} className="rounded-xl bg-blue-600 shadow-[0_6px_14px_rgba(235,37,57,0.24)]" />
             <button
               type="button"
               role="tab"
@@ -484,7 +484,7 @@ export function EventDetailPage({ router, slug }: Props) {
                       const name = entry.performer_name || member?.stage_name || 'Pengisi Acara';
                       const photo = member?.photo_card || member?.photo || entry.photo_url;
                       const externalUrl = safeExternalUrl(entry.external_url);
-                      const performerCardClass = 'group relative isolate aspect-[3/5] min-w-0 overflow-hidden bg-slate-900 text-left shadow-[0_8px_18px_rgba(2,12,32,0.35)]';
+                      const performerCardClass = 'group relative isolate aspect-[3/5] min-w-0 overflow-hidden bg-slate-900 text-left shadow-[0_8px_18px_rgba(32,2,5,0.35)]';
                       const performerCard = (
                         <>
                           {photo ? (
@@ -499,7 +499,7 @@ export function EventDetailPage({ router, slug }: Props) {
                               {name.charAt(0).toUpperCase()}
                             </div>
                           )}
-                          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_40%,rgba(11,31,68,0.32)_58%,rgba(11,31,68,0.88)_82%,rgba(11,31,68,0.99)_100%)]" />
+                          <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_bottom,transparent_40%,rgba(68,11,17,0.32)_58%,rgba(68,11,17,0.88)_82%,rgba(68,11,17,0.99)_100%)]" />
                           <div className="absolute inset-x-0 bottom-0 min-w-0 p-2.5 text-center text-white sm:p-3">
                             <p className="line-clamp-2 break-words text-base font-black leading-tight tracking-[-0.025em] text-white drop-shadow-[0_2px_8px_rgba(0,0,0,0.8)] sm:text-lg">{name}</p>
                             {key === 'other' && entry.role_title && <p className="mt-1 line-clamp-2 text-xs font-semibold text-white [text-shadow:0_1px_5px_rgba(0,0,0,0.9)]">{entry.role_title}</p>}

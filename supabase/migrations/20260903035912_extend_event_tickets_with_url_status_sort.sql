@@ -6,6 +6,10 @@ ALTER TABLE event_tickets ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NU
 -- Drop old policies
 DROP POLICY IF EXISTS "public_read_event_tickets" ON event_tickets;
 DROP POLICY IF EXISTS "admin_all_event_tickets" ON event_tickets;
+DROP POLICY IF EXISTS "public_read_active_event_tickets" ON event_tickets;
+DROP POLICY IF EXISTS "admin_insert_event_tickets" ON event_tickets;
+DROP POLICY IF EXISTS "admin_update_event_tickets" ON event_tickets;
+DROP POLICY IF EXISTS "admin_delete_event_tickets" ON event_tickets;
 
 -- Public: only read active tickets
 CREATE POLICY "public_read_active_event_tickets" ON event_tickets

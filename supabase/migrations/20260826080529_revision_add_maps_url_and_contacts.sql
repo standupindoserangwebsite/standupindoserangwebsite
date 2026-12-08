@@ -5,9 +5,8 @@
 1. Adds `maps_url` text column to `open_mics` and `events` tables for clickable
    location links (Google Maps / native Maps app). Nullable — old rows simply
    have no map link until an admin fills it in.
-2. Updates `site_settings` with the real Standup Indo Cilegon contact info:
-   WhatsApp 082240154499 (stored as 6282240154499 for wa.me), Instagram
-   @standupind_cilegon, TikTok @standupind_cilegon, YouTube @standupindocilegon.
+2. Sets the confirmed public social links for Standupindo Serang. WhatsApp
+   remains blank until the community confirms its contact number.
 
 ## Security
 - No RLS / policy changes. Existing policies cover the new nullable column
@@ -23,9 +22,9 @@ ALTER TABLE events
 
 UPDATE site_settings
 SET
-  whatsapp_admin = '6282240154499',
-  instagram_url = 'https://instagram.com/standupindo_cilegon',
-  tiktok_url = 'https://www.tiktok.com/@standupindo_cilegon',
-  youtube_url = 'https://www.youtube.com/@standupindocilegon',
-  address = 'Cilegon, Banten'
+  whatsapp_admin = '',
+  instagram_url = 'https://www.instagram.com/standupindo_srg/',
+  tiktok_url = 'https://www.tiktok.com/@standupindo_serang',
+  youtube_url = 'https://www.youtube.com/@standupindoserang',
+  address = 'Kota Serang, Banten'
 WHERE id = 1;

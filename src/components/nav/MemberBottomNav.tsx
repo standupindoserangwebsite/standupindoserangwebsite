@@ -1,9 +1,13 @@
-import { BookOpen, ClipboardList, House, Menu, Mic, UserRound } from 'lucide-react';
+import { BookOpen, ClipboardCheck, ClipboardList, House, Menu, Mic, UserRound } from 'lucide-react';
+import type { LucideIcon } from 'lucide-react';
 import type { Router } from '@/lib/router';
 import { AnimatedBottomNav } from '@/components/nav/AnimatedBottomNav';
 import { useMemberNotificationCounts } from '@/components/nav/member-notification-counts';
+import { useAuth } from '@/lib/auth-context';
 
-const ITEMS = [
+type MemberNavItem = { to: string; label: string; compactLabel?: string; icon: LucideIcon };
+
+const ITEMS: MemberNavItem[] = [
   { to: '/member', label: 'Home', icon: House },
   { to: '/member/open-mic', label: 'Open Mic', icon: Mic },
   { to: '/member/materials', label: 'Buku Materi', icon: BookOpen },
@@ -13,7 +17,11 @@ const ITEMS = [
 ];
 
 export function MemberBottomNav({ router }: { router: Router }) {
+  const { isEvaluator } = useAuth();
   const { openMic: openMicNotifications, evaluations: evaluationNotifications } = useMemberNotificationCounts();
+  const items = isEvaluator
+    ? [...ITEMS.slice(0, 2), { to: '/evaluator', label: 'Evaluator', compactLabel: 'Eval', icon: ClipboardCheck }, ...ITEMS.slice(2)]
+    : ITEMS;
   const morePaths = ['/member/more', '/member/help', '/member/roles', '/member/settings'];
   const isActive = (to: string) => {
     if (to === '/member') return router.path === '/member' || router.path === '/member/komika-recap';
@@ -23,9 +31,7 @@ export function MemberBottomNav({ router }: { router: Router }) {
         || router.path === '/member/open-mic-history';
     }
     if (to === '/member/more') {
-      return morePaths.some((path) => router.path === path || router.path.startsWith(`${path}/`))
-        || router.path === '/evaluator'
-        || router.path.startsWith('/evaluator/');
+      return morePaths.some((path) => router.path === path || router.path.startsWith(`${path}/`));
     }
     return router.path === to || router.path.startsWith(`${to}/`);
   };
@@ -33,9 +39,10 @@ export function MemberBottomNav({ router }: { router: Router }) {
   return (
     <AnimatedBottomNav
       ariaLabel="Navigasi member"
-      items={ITEMS.map((item) => ({
+      items={items.map((item) => ({
         id: item.to,
         label: item.label,
+        compactLabel: item.compactLabel,
         icon: item.icon,
         active: isActive(item.to),
         onSelect: () => router.navigate(item.to),

@@ -1,6 +1,6 @@
 import { jsPDF } from 'jspdf';
 import type { MaterialSetlistItem } from '@/lib/types';
-import { parseMaterialContent } from '@/lib/material-content';
+import { materialContentToBlocks } from '@/lib/material-content';
 import { formatEstimatedDuration, formatSetlistDuration } from '@/lib/material-duration';
 
 function safeFilename(value: string) {
@@ -89,7 +89,7 @@ export function downloadSetlistPdf(name: string, items: MaterialSetlistItem[]) {
     addParagraph(material?.title ?? 'Materi', { fontSize: 15, color: [15, 23, 42], bold: true, gap: 2 });
     addParagraph(`${material?.theme ?? ''} · ${formatEstimatedDuration(material?.estimated_duration)}`, { fontSize: 10, color: [100, 116, 139], gap: 4 });
     if (material?.premis?.trim()) addParagraph(`Premis: ${material.premis.trim()}`, { fontSize: 11, gap: 5 });
-    parseMaterialContent(material?.content ?? '').forEach((block) => {
+    materialContentToBlocks(material?.content ?? '').forEach((block) => {
       if (block.type === 'table') addTable(block.rows);
       else block.text.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean).forEach((paragraph) => addParagraph(paragraph, { fontSize: 12, gap: 5 }));
     });
@@ -198,7 +198,7 @@ export function downloadSetlistDocx(name: string, items: MaterialSetlistItem[]) 
         wordParagraph(`${material?.theme ?? ''} · ${formatEstimatedDuration(material?.estimated_duration)}`, { color: '64748B', size: 20, after: 160 }),
       ];
       if (material?.premis?.trim()) sections.push(wordParagraph(`Premis: ${material.premis.trim()}`, { size: 22, after: 200 }));
-      parseMaterialContent(material?.content ?? '').forEach((block) => {
+      materialContentToBlocks(material?.content ?? '').forEach((block) => {
         if (block.type === 'table') sections.push(wordTable(block.rows));
         else block.text.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean).forEach((paragraph) => sections.push(wordParagraph(paragraph, { size: 24 })));
       });
