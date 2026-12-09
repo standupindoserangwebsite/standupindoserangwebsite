@@ -4,8 +4,8 @@ import { getFunctionErrorMessage } from '@/lib/function-errors';
 import { supabase } from '@/lib/supabase';
 
 type PushState = 'loading' | 'unsupported' | 'not-installed' | 'permission-denied' | 'not-enabled' | 'enabled';
-type PushSubscriptionResponse = { public_key?: string; error?: string; success?: boolean; sent?: number };
-type PushMessage = { text: string; variant: 'success' | 'error' };
+type PushSubscriptionResponse = { public_key?: string; error?: string };
+type PushMessage = { text: string };
 const DEVICE_TOKEN_KEY = 'standupindo-push-device-token';
 
 type PushAppIdentity = 'public' | 'admin' | 'member';
@@ -143,7 +143,7 @@ export function PushNotificationSettings() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refreshStatus]);
 
-  async function invokePushAction(action: 'public_key' | 'upsert' | 'delete' | 'test', payload: Record<string, unknown> = {}) {
+  async function invokePushAction(action: 'public_key' | 'upsert' | 'delete', payload: Record<string, unknown> = {}) {
     const guestToken = getDeviceToken();
     const { data, error } = await supabase.functions.invoke<PushSubscriptionResponse>('manage-push-subscription', {
       body: { action, app_identity: getPushAppIdentity(), guest_token: guestToken, ...payload },
@@ -204,36 +204,7 @@ export function PushNotificationSettings() {
       setMessage(null);
     } catch (error) {
       const text = error instanceof Error ? error.message : 'Notifikasi gagal diaktifkan.';
-      setMessage({ text, variant: 'error' });
-      await refreshStatus();
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  async function sendTestNotification() {
-    setBusy(true);
-    setMessage(null);
-    try {
-      const registration = await getPushRegistration();
-      await waitForPushWorker(registration);
-      const subscription = await registration.pushManager.getSubscription();
-      if (!subscription) throw new Error('Subscription perangkat belum aktif. Aktifkan notifikasi terlebih dahulu.');
-      if (Notification.permission !== 'granted') throw new Error('Izin notifikasi belum diberikan pada perangkat ini.');
-
-      const result = await invokePushAction('test');
-      if (!result?.success || result.sent !== 1) {
-        throw new Error(result?.error || 'Server belum berhasil mengirim notifikasi uji ke penyedia push.');
-      }
-      setMessage({
-        text: 'Notifikasi uji diterima oleh penyedia push. Periksa panel notifikasi perangkat jika belum terlihat.',
-        variant: 'success',
-      });
-    } catch (error) {
-      setMessage({
-        text: error instanceof Error ? error.message : 'Notifikasi uji gagal dikirim.',
-        variant: 'error',
-      });
+      setMessage({ text });
       await refreshStatus();
     } finally {
       setBusy(false);
@@ -280,27 +251,11 @@ export function PushNotificationSettings() {
         </button>
       )}
 
-      {status === 'enabled' && (
-        <button
-          type="button"
-          disabled={busy}
-          onClick={() => void sendTestNotification()}
-          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
-        >
-          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
-          Kirim Notifikasi Uji
-        </button>
-      )}
-
       {message && (
         <p
-          role={message.variant === 'error' ? 'alert' : 'status'}
-          aria-live={message.variant === 'error' ? 'assertive' : 'polite'}
-          className={`mt-3 rounded-xl px-3.5 py-3 text-sm leading-5 ${
-            message.variant === 'success'
-              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
-              : 'bg-red-50 text-red-700 ring-1 ring-red-200'
-          }`}
+          role="alert"
+          aria-live="assertive"
+          className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 text-sm leading-5 text-red-700 ring-1 ring-red-200"
         >
           {message.text}
         </p>

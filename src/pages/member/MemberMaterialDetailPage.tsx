@@ -542,8 +542,14 @@ export function MemberMaterialDetailPage({ router, id }: { router: Router; id: s
             </div>
             <textarea id="material-personal-note" className="input-field mt-1.5 !min-h-[76px] !py-2.5 text-sm" placeholder="Catatan pribadi kamu..." value={form.personal_note} onChange={(event) => setForm({ ...form, personal_note: event.target.value })} />
           </section>
-          <section ref={mappingSectionRef} className={`${mappingFullscreen ? 'fixed inset-x-0 bottom-[4.5rem] top-14 z-30 flex flex-col overflow-hidden rounded-none p-3 sm:bottom-0 sm:top-16 sm:p-5' : 'scroll-mt-20 rounded-[26px] p-4 pt-7 sm:scroll-mt-24 sm:p-5 sm:pt-8'} border border-slate-200 bg-white shadow-[0_10px_28px_rgba(42,15,18,0.04)]`}>
-            <div className="flex shrink-0 items-center justify-between gap-3"><div><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700">Struktur Materi</p><h2 className="mt-1 text-base font-extrabold text-slate-900">Mapping Materi</h2></div><div className="flex items-center gap-2"><button type="button" onClick={toggleMappingFullscreen} className="btn-secondary !px-3 !py-2 text-xs" aria-label={mappingFullscreen ? 'Tutup layar penuh' : 'Buka layar penuh'}>{mappingFullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}{mappingFullscreen ? 'Tutup' : 'Layar Penuh'}</button><button type="button" onClick={() => resetNodeForm()} className="btn-secondary !px-3 !py-2 text-xs"><Plus className="h-4 w-4" /> Node</button></div></div>
+          <section ref={mappingSectionRef} className={`${mappingFullscreen ? 'fixed inset-x-0 bottom-[4.5rem] top-14 z-30 flex flex-col overflow-hidden rounded-none p-3 sm:bottom-0 sm:top-16 sm:p-5' : 'scroll-mt-20 rounded-[26px] p-4 pt-7 sm:scroll-mt-24 sm:p-5 sm:pt-8'} min-w-0 border border-slate-200 bg-white shadow-[0_10px_28px_rgba(42,15,18,0.04)]`}>
+            <div className="flex min-w-0 shrink-0 flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+              <div className="min-w-0"><p className="text-[10px] font-extrabold uppercase tracking-[0.14em] text-blue-700">Struktur Materi</p><h2 className="mt-1 text-base font-extrabold text-slate-900">Mapping Materi</h2></div>
+              <div className="flex w-full min-w-0 items-center gap-2 sm:w-auto">
+                <button type="button" onClick={toggleMappingFullscreen} className="btn-secondary min-w-0 flex-1 !px-2 !py-2 text-xs sm:flex-none sm:!px-3" aria-label={mappingFullscreen ? 'Tutup layar penuh' : 'Buka layar penuh'}>{mappingFullscreen ? <Shrink className="h-4 w-4" /> : <Expand className="h-4 w-4" />}{mappingFullscreen ? 'Tutup' : 'Layar Penuh'}</button>
+                <button type="button" onClick={() => resetNodeForm()} className="btn-secondary min-w-0 flex-1 !px-2 !py-2 text-xs sm:flex-none sm:!px-3"><Plus className="h-4 w-4" /> Node</button>
+              </div>
+            </div>
             {nodes.length === 0 && !editingNodeId && <p className="mt-4 rounded-xl border border-dashed border-slate-300 p-4 text-sm text-slate-500">Belum ada node. Tambahkan premis, setup, punchline, atau ide pertama.</p>}
             <div
               ref={canvasRef}

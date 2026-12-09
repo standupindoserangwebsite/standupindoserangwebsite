@@ -493,7 +493,8 @@ function TicketAdminDashboard({ orders, events, loading, ordersUnavailable, even
   const paidOrders = visibleOrders.filter((order) => (
     ['Lunas', 'Terverifikasi', 'Selesai'].includes(order.status)
     && order.order_type !== 'free_pass'
-    && (order.sale_channel !== 'ots' || order.ots_payment_status === 'confirmed')
+    && (!['ots', 'community'].includes(order.sale_channel ?? '')
+      || order.ots_payment_status === 'confirmed')
   ));
   const selectedEventSummary = ticketSummary?.events.find((event) => event.id === effectiveEventFilter);
   const selectedEventStats = effectiveEventFilter === 'all'
@@ -1892,7 +1893,8 @@ function Dashboard({ openMics, events, komika, registrations, memberHistory, tic
   const recognizedTicketOrders = ticketOrders.filter((order) => order.status === 'Lunas'
     && order.order_type !== 'free_pass'
     && order.sale_channel !== 'free_pass'
-    && (order.sale_channel !== 'ots' || order.ots_payment_status !== 'pending'));
+    && (!['ots', 'community'].includes(order.sale_channel ?? '')
+      || order.ots_payment_status !== 'pending'));
   const soldTicketCount = recognizedTicketOrders.reduce((total, order) => total + order.quantity, 0);
   const netTicketRevenue = recognizedTicketOrders.reduce((total, order) => total
     + Math.max(0, order.total_price - getTicketOrderFeeAmount(order)), 0);
@@ -6143,7 +6145,8 @@ function TicketManagementModal({ event, onClose, onNotice }: { event: EventItem 
                       <div className="mt-2 flex flex-wrap gap-1.5">
                         {t.available_public && <span className="rounded-full bg-blue-50 px-2 py-1 text-[10px] font-bold text-blue-800">Online</span>}
                         {t.available_ots && <span className="rounded-full bg-violet-50 px-2 py-1 text-[10px] font-bold text-violet-800">OTS · {formatPrice(t.ots_price ?? 0)}</span>}
-                        {!t.available_public && !t.available_ots && <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600">Tidak tersedia untuk dijual</span>}
+                        {t.available_community && <span className="rounded-full bg-fuchsia-50 px-2 py-1 text-[10px] font-bold text-fuchsia-800">Komunitas · {formatPrice(t.community_price ?? 0)}</span>}
+                        {!t.available_public && !t.available_ots && !t.available_community && <span className="rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-600">Tidak tersedia untuk dijual</span>}
                       </div>
                       <p className="mt-1 text-xs font-semibold text-slate-600">{t.ticket_url ? 'Pembelian: Link eksternal' : 'Pembelian: Checkout website'}</p>
                     </>}
@@ -6189,6 +6192,8 @@ function TicketFormModal({ event, ticket, onClose, onSaved }: { event: EventItem
   const [availablePublic, setAvailablePublic] = useState(ticket?.available_public ?? true);
   const [availableOts, setAvailableOts] = useState(ticket?.available_ots ?? false);
   const [otsPrice, setOtsPrice] = useState(ticket?.ots_price == null ? '' : formatTicketPriceInput(String(ticket.ots_price)));
+  const [availableCommunity, setAvailableCommunity] = useState(ticket?.available_community ?? false);
+  const [communityPrice, setCommunityPrice] = useState(ticket?.community_price == null ? '' : formatTicketPriceInput(String(ticket.community_price)));
   const [quota, setQuota] = useState(ticket?.quota == null ? '' : String(ticket.quota));
   const [description, setDescription] = useState(ticket?.description ?? '');
   const [ticketUrl, setTicketUrl] = useState(ticket?.ticket_url ?? '');
@@ -6214,6 +6219,7 @@ function TicketFormModal({ event, ticket, onClose, onSaved }: { event: EventItem
     if (!validateUrl(ticketUrl)) { setError('Link Beli Tiket harus diawali dengan http:// atau https://'); return; }
     const numericPrice = price.trim() ? parseTicketPriceInput(price) : 0;
     const numericOtsPrice = parseTicketPriceInput(otsPrice);
+    const numericCommunityPrice = parseTicketPriceInput(communityPrice);
     if (!Number.isInteger(qrPerPurchase) || qrPerPurchase < 1 || qrPerPurchase > 10) {
       setError('Jumlah QR per pembelian harus antara 1 dan 10.');
       return;
@@ -6226,6 +6232,10 @@ function TicketFormModal({ event, ticket, onClose, onSaved }: { event: EventItem
       setError('Harga OTS wajib diisi dengan nominal nol atau lebih.');
       return;
     }
+    if (availableCommunity && (!communityPrice.trim() || !Number.isSafeInteger(numericCommunityPrice) || numericCommunityPrice > 2147483647)) {
+      setError('Harga Tiket Komunitas wajib diisi dengan nominal nol atau lebih.');
+      return;
+    }
     setSaving(true);
     const payload = {
       event_id: event.id,
@@ -6235,6 +6245,8 @@ function TicketFormModal({ event, ticket, onClose, onSaved }: { event: EventItem
       available_public: availablePublic,
       available_ots: availableOts,
       ots_price: availableOts ? numericOtsPrice : null,
+      available_community: availableCommunity,
+      community_price: availableCommunity ? numericCommunityPrice : null,
       quota: quota.trim() ? Number(quota) : null,
       description: description.trim() || null,
       ticket_url: ticketUrl.trim() || null,
@@ -6291,7 +6303,7 @@ function TicketFormModal({ event, ticket, onClose, onSaved }: { event: EventItem
         </div>
         <section className="space-y-3 rounded-xl border border-slate-200 bg-slate-50 p-3">
           <h3 className="text-sm font-extrabold text-slate-900">Ketersediaan Penjualan</h3>
-          <p className="text-xs leading-5 text-slate-600">Untuk menutup pembelian online saja, nonaktifkan opsi Publik/Online di bawah. Jangan ubah Status kategori menjadi Nonaktif jika OTS atau Free Pass masih diperlukan.</p>
+          <p className="text-xs leading-5 text-slate-600">Untuk menutup pembelian online saja, nonaktifkan opsi Publik/Online di bawah. Jangan ubah Status kategori menjadi Nonaktif jika OTS, Tiket Komunitas, atau Free Pass masih diperlukan.</p>
           <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
             <input type="checkbox" checked={availablePublic} onChange={(e) => setAvailablePublic(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600" />
             Tersedia Untuk Publik/Online
@@ -6303,6 +6315,14 @@ function TicketFormModal({ event, ticket, onClose, onSaved }: { event: EventItem
           {availableOts && <div>
             <label className="label-field" htmlFor="ticket-ots-price">Harga OTS (Rp)</label>
             <input id="ticket-ots-price" type="text" inputMode="numeric" value={otsPrice} onChange={(e) => setOtsPrice(formatTicketPriceInput(e.target.value))} className="input-field" placeholder="60.000" required />
+          </div>}
+          <label className="flex items-center gap-2 text-sm font-semibold text-slate-700">
+            <input type="checkbox" checked={availableCommunity} onChange={(e) => setAvailableCommunity(e.target.checked)} className="h-4 w-4 rounded border-slate-300 text-blue-700 focus:ring-blue-600" />
+            Tersedia Untuk Tiket Komunitas
+          </label>
+          {availableCommunity && <div>
+            <label className="label-field" htmlFor="ticket-community-price">Harga Tiket Komunitas (Rp)</label>
+            <input id="ticket-community-price" type="text" inputMode="numeric" value={communityPrice} onChange={(e) => setCommunityPrice(formatTicketPriceInput(e.target.value))} className="input-field" placeholder="50.000" required />
           </div>}
         </section>
         <div>

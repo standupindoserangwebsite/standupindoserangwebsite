@@ -131,7 +131,7 @@ export function AppShell({ router, settings, children }: AppShellProps) {
         </div>
       )}
 
-      <main className={`flex-1 ${isPublicNavyPage ? 'text-slate-100' : ''}`}>{children}</main>
+      <main className={`min-w-0 flex-1 ${isPublicNavyPage ? 'text-slate-100' : ''}`}>{children}</main>
 
       {/* Footer (desktop + mobile compact) */}
       {!isTicketAccessPage && !isEventDocumentationPage && <footer className="border-t border-slate-200 bg-white pb-safe-nav md:pb-0">

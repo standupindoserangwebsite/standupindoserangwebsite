@@ -289,7 +289,7 @@ export function TicketAdminOrdersPage({ orders, events, loading, onReload, initi
   function exportCsv() {
     const rows: Array<Array<string | number>> = [
       ['Order', 'Event', 'Nama', 'WhatsApp', 'Tiket', 'Jumlah', 'Sumber Transaksi', 'Metode Pembayaran', 'Jenis order', 'Alasan Free Pass', 'Total', 'Status', 'Waktu'],
-      ...filteredOrders.map((order) => [order.order_number ?? order.id, eventById.get(order.event_id)?.title ?? '', order.full_name, order.whatsapp, order.ticket_category, order.quantity, order.sale_channel === 'ots' ? 'OTS' : order.order_type === 'free_pass' ? 'Free Pass' : 'Online', order.payment_channel === 'midtrans' ? 'Midtrans' : order.payment_channel === 'manual' ? 'Manual' : 'Tidak tercatat', order.order_type === 'free_pass' ? 'Free Pass' : 'Berbayar', order.free_pass_reason ?? '', order.order_type === 'free_pass' ? 'Gratis' : order.total_price, order.status, order.created_at]),
+      ...filteredOrders.map((order) => [order.order_number ?? order.id, eventById.get(order.event_id)?.title ?? '', order.full_name, order.whatsapp, order.ticket_category, order.quantity, order.sale_channel === 'ots' ? 'OTS' : order.sale_channel === 'community' ? 'Tiket Komunitas' : order.order_type === 'free_pass' ? 'Free Pass' : 'Online', order.payment_channel === 'midtrans' ? 'Midtrans' : order.payment_channel === 'manual' ? 'Manual' : 'Tidak tercatat', order.order_type === 'free_pass' ? 'Free Pass' : 'Berbayar', order.free_pass_reason ?? '', order.order_type === 'free_pass' ? 'Gratis' : order.total_price, order.status, order.created_at]),
     ];
     const csv = rows.map((row) => row.map(csvCell).join(',')).join('\r\n');
     const url = URL.createObjectURL(new Blob([`\uFEFF${csv}`], { type: 'text/csv;charset=utf-8' }));
@@ -302,11 +302,12 @@ export function TicketAdminOrdersPage({ orders, events, loading, onReload, initi
 
   const waitingReview = filteredOrders.filter((order) => order.status === 'Menunggu Verifikasi' || order.status === 'Sudah Bayar');
   const statusTabs = [
-    { value: 'Menunggu Verifikasi', label: 'MENUNGGU VERIFIKASI' },
-    { value: 'Pembayaran Online', label: 'PEMBAYARAN ONLINE' },
-    { value: 'Lunas', label: 'LUNAS' },
-    { value: 'Ditolak', label: 'DITOLAK' },
+    { value: 'Menunggu Verifikasi', label: 'MENUNGGU VERIFIKASI', theme: 'amber-700', indicator: 'bg-amber-700' },
+    { value: 'Pembayaran Online', label: 'PEMBAYARAN ONLINE', theme: 'blue-700', indicator: 'bg-blue-700' },
+    { value: 'Lunas', label: 'LUNAS', theme: 'emerald-700', indicator: 'bg-emerald-700' },
+    { value: 'Ditolak', label: 'DITOLAK', theme: 'rose-600', indicator: 'bg-rose-600' },
   ];
+  const activeStatusTab = statusTabs.find((tab) => tab.value === statusFilter) ?? statusTabs[0];
 
   return (
     <div className="space-y-5">
@@ -373,8 +374,8 @@ export function TicketAdminOrdersPage({ orders, events, loading, onReload, initi
           <p className="rounded-xl border border-blue-100 bg-blue-50 px-3 py-2.5 text-xs leading-5 text-blue-900">Tombol reload hanya memuat ulang daftar tindak lanjut ini. Tombol tersebut tidak memeriksa status semua transaksi.</p>
         </div>
       </Modal>}
-      <div ref={statusTabsRef} data-sliding-indicator-theme={statusFilter === 'Ditolak' ? 'rose-600' : 'blue-700'} role="tablist" aria-label="Filter status order" className="relative isolate flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
-        <SlidingTabIndicator trackRef={statusTabsRef} activeId={statusFilter} className={`rounded-lg shadow-sm ${statusFilter === 'Ditolak' ? 'bg-rose-600' : 'bg-blue-700'}`} />
+      <div ref={statusTabsRef} data-sliding-indicator-theme={activeStatusTab.theme} role="tablist" aria-label="Filter status order" className="relative isolate flex gap-1 overflow-x-auto rounded-xl bg-slate-100 p-1">
+        <SlidingTabIndicator trackRef={statusTabsRef} activeId={statusFilter} className={`rounded-lg shadow-sm ${activeStatusTab.indicator}`} />
         {statusTabs.map((tab) => <button key={tab.value} type="button" role="tab" aria-selected={statusFilter === tab.value} data-sliding-tab={tab.value} onClick={() => setStatusFilter(tab.value)} className={`relative z-10 min-h-10 shrink-0 rounded-lg px-3 py-2 text-[11px] font-bold uppercase transition sm:text-xs ${statusFilter === tab.value ? 'bg-transparent text-white shadow-none' : 'bg-white/70 text-slate-600 hover:bg-white'}`}>{tab.label}</button>)}
       </div>
       <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_220px]">
@@ -395,6 +396,7 @@ export function TicketAdminOrdersPage({ orders, events, loading, onReload, initi
           <div className="mt-2 flex flex-wrap gap-1.5">
             {order.payment_channel === 'midtrans' && <span className="rounded-full bg-indigo-50 px-2.5 py-1 text-[10px] font-extrabold uppercase text-indigo-800 ring-1 ring-indigo-100">MIDTRANS</span>}
             {order.sale_channel === 'ots' && <span className="rounded-full bg-violet-50 px-2.5 py-1 text-[10px] font-extrabold text-violet-800 ring-1 ring-violet-100">OTS</span>}
+            {order.sale_channel === 'community' && <span className="rounded-full bg-fuchsia-50 px-2.5 py-1 text-[10px] font-extrabold text-fuchsia-800 ring-1 ring-fuchsia-100">Tiket Komunitas</span>}
             {order.order_type === 'free_pass' && <span className="inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-[10px] font-extrabold text-amber-900 ring-1 ring-amber-100"><Gift className="h-3 w-3" />Free Pass</span>}
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">

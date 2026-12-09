@@ -10,10 +10,10 @@ import {
   sha256,
   whatsappAccessCodeHash,
 } from '../_shared/ticketing.ts';
-import { paymentConfirmationEmailHtml } from '../_shared/ticket-email.ts';
+import { getTicketEmailLogoUrl, paymentConfirmationEmailHtml } from '../_shared/ticket-email.ts';
 import { MIDTRANS_STATUS_API_BASE_URL } from '../_shared/midtrans.ts';
 import { publicSiteUrl } from '../_shared/public-site-url.ts';
-import { resendFromAddress } from '../_shared/resend.ts';
+import { resendErrorMessage, resendFromAddress } from '../_shared/resend.ts';
 
 type MidtransNotification = {
   order_id?: string;
@@ -117,7 +117,14 @@ async function sendConfirmationEmail(
     return;
   }
 
-  const content = paymentConfirmationEmailHtml(order, event, accessCode, new URL('/tiket', publicSiteUrl()).toString());
+  const siteUrl = publicSiteUrl();
+  const content = paymentConfirmationEmailHtml(
+    order,
+    event,
+    accessCode,
+    new URL('/tiket', siteUrl).toString(),
+    await getTicketEmailLogoUrl(serviceClient, siteUrl),
+  );
   try {
     const response = await fetch('https://api.resend.com/emails', {
       method: 'POST',
@@ -133,13 +140,15 @@ async function sendConfirmationEmail(
         subject: content.subject,
         html: content.html,
         text: content.text,
+        attachments: content.attachments,
       }),
       signal: AbortSignal.timeout(10000),
     });
     const result = await response.clone().json().catch(() => null) as { id?: string } | null;
     if (!response.ok) {
+      const errorMessage = await resendErrorMessage(response, [resendApiKey, accessCode]);
       await serviceClient.from('ticket_email_logs').update({
-        status: 'failed', error_message: `Resend HTTP ${response.status}`,
+        status: 'failed', error_message: errorMessage,
       }).eq('id', emailLog.id);
       return;
     }

@@ -142,6 +142,7 @@ export function KomikaDetailPage({ router, slug }: Props) {
           path: `/komika/${encodeURIComponent(k.slug)}`,
           title: `${stageName} | Komika Serang | Standupindo Serang`,
           description: seoDescription(k.bio, `Kenali ${stageName}, komika dari Standupindo Serang di Kota Serang, Banten.`),
+          image: k.photo_card || k.photo,
         });
       } catch (error) {
         console.error('KomikaDetailPage query crashed', error);
@@ -210,7 +211,7 @@ export function KomikaDetailPage({ router, slug }: Props) {
                     title={`${stageName} — Standupindo Serang`}
                     text={`Kenali ${stageName}, komika dari Standupindo Serang.`}
                     url={pageUrl}
-                    image={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'}
+                    image={profileCardPhoto}
                     className="!rounded-full"
                   />
                   {!settingsLoading && partnershipUrl !== '#' && (

@@ -30,7 +30,7 @@ Penjualan tiket berbayar yang telah **Lunas** diharapkan otomatis menjadi pendap
 
 - Order pembayaran manual yang disetujui Admin Tiket dan berubah menjadi `Lunas`.
 - Order Midtrans yang tervalidasi berhasil dan berubah menjadi `Lunas`.
-- Tiket OTS hanya dihitung setelah status pembayarannya dikonfirmasi.
+- Tiket OTS dan Tiket Komunitas hanya dihitung setelah status pembayarannya dikonfirmasi.
 - Order yang masih menunggu pembayaran/verifikasi, ditolak, kedaluwarsa, atau dibatalkan tidak dihitung.
 - Free Pass tidak dihitung sebagai pendapatan.
 - Pendapatan otomatis harus tertaut ke order/tiket sumber dan tidak dapat diedit atau dihapus dari CRUD transaksi manual, untuk mencegah duplikasi dan menjaga angka mengikuti data ticketing.

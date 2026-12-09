@@ -223,9 +223,12 @@ Key Production sebelum proses cutover pada
 - **Diagnostik uji Push:** source kini menampilkan pesan response Edge Function
   alih-alih error generik, menganggap uji gagal jika penyedia Push tidak menerima
   notifikasi, dan menyertakan kode error database yang aman bila tersedia.
-  Perubahan frontend dan Edge Function ini belum di-deploy; pengujian mobile
-  end-to-end tetap perlu dilakukan setelah deployment dan memerlukan perangkat
-  yang sudah mengaktifkan subscription.
+  `send-web-push` versi 15 dan `manage-push-subscription` versi 13 sudah
+  di-deploy pada 9 Desember 2026. JWT gateway dinonaktifkan khusus untuk
+  `send-web-push` karena pemanggil internal memakai `PUSH_WEBHOOK_SECRET`;
+  fungsi tetap menolak request tanpa secret tersebut. Pengujian mobile
+  end-to-end tetap perlu dilakukan dengan perangkat yang sudah mengaktifkan
+  subscription.
 - **Statistik dashboard:** buka Dashboard Admin Tiket dan periksa
   `ticketing-admin` → Logs pada waktu request `scanner-summary`. Error statistik
   sebelumnya masih perlu ditelusuri lewat pesan/log runtime; status ACTIVE dan

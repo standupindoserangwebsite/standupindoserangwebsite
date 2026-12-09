@@ -384,7 +384,24 @@ export function MemberMaterialsPage({ router }: { router: Router }) {
           <div className="rounded-[26px] border border-dashed border-slate-300 bg-white p-7 text-center sm:p-8">{(() => { const emptyState = getEmptyState(); const EmptyIcon: LucideIcon = emptyState.icon; return <><span className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-slate-100 text-slate-500" aria-hidden="true"><EmptyIcon className="h-5 w-5" strokeWidth={1.8} /></span><p className="mt-3 font-bold text-slate-800">{emptyState.title}</p><p className="mx-auto mt-1 max-w-md text-sm leading-6 text-slate-500">{emptyState.description}</p>{materials.length === 0 && <p className="mt-2 text-xs text-slate-400">Tekan tombol + untuk menyimpan materi pertamamu.</p>}</>; })()}</div>
         ) : (
           <div className="grid gap-3">
-            {filteredMaterials.map((material) => <button type="button" key={material.id} onClick={() => router.navigate(`/member/materials/${material.id}`)} className="w-full rounded-2xl border border-slate-200 bg-white px-3.5 py-3 text-left shadow-[0_6px_16px_rgba(42,15,18,0.04)] transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md sm:px-4"><div className="min-w-0"><p className="truncate text-[9px] font-extrabold uppercase tracking-[0.14em] text-blue-700 uppercase">{material.theme}</p><h2 className="mt-0.5 line-clamp-2 break-words text-base font-extrabold leading-snug text-slate-950 uppercase sm:text-lg">{material.title}</h2></div><div className="mt-2 flex min-w-0 items-center justify-between gap-3 text-[11px] font-semibold text-slate-500"><div className="flex min-w-0 items-center gap-2"><span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"><Clock3 className="h-3.5 w-3.5 text-blue-600" /> {formatEstimatedDuration(material.estimated_duration, true)}</span><span className="inline-flex shrink-0 items-center gap-0.5" aria-label={material.rating ? `Rating ${material.rating} dari 5` : 'Belum dirating'}>{[1, 2, 3, 4, 5].map((value) => <Star key={value} className={`h-3.5 w-3.5 ${material.rating && value <= material.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} aria-hidden="true" />)}</span></div><span className="min-w-0 truncate text-right text-[10px] font-normal text-slate-400">Diperbarui {formatUpdated(material.updated_at)}</span></div></button>)}
+            {filteredMaterials.map((material) => <button
+              type="button"
+              key={material.id}
+              onClick={() => router.navigate(`/member/materials/${material.id}`)}
+              className="block w-full min-w-0 max-w-full overflow-hidden rounded-2xl border border-slate-200 bg-white p-4 text-left shadow-[0_6px_16px_rgba(42,15,18,0.04)] transition active:scale-[0.99] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:ring-offset-2 sm:hover:-translate-y-0.5 sm:hover:border-blue-200 sm:hover:shadow-md"
+            >
+              <div className="min-w-0">
+                <p className="truncate text-[9px] font-extrabold uppercase tracking-[0.14em] text-blue-700">{material.theme}</p>
+                <h2 className="mt-0.5 line-clamp-2 break-words text-base font-extrabold leading-snug text-slate-950 sm:text-lg">{material.title}</h2>
+              </div>
+              <div className="mt-3 flex min-w-0 flex-col gap-2 text-[11px] font-semibold text-slate-500 sm:flex-row sm:items-center sm:justify-between">
+                <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
+                  <span className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap"><Clock3 className="h-3.5 w-3.5 text-blue-600" /> {formatEstimatedDuration(material.estimated_duration, true)}</span>
+                  <span className="inline-flex shrink-0 items-center gap-0.5" aria-label={material.rating ? `Rating ${material.rating} dari 5` : 'Belum dirating'}>{[1, 2, 3, 4, 5].map((value) => <Star key={value} className={`h-3.5 w-3.5 ${material.rating && value <= material.rating ? 'fill-amber-400 text-amber-400' : 'text-slate-300'}`} aria-hidden="true" />)}</span>
+                </div>
+                <span className="w-full min-w-0 break-words border-t border-slate-100 pt-2 text-[10px] font-normal text-slate-400 sm:w-auto sm:max-w-[50%] sm:truncate sm:border-0 sm:pt-0 sm:text-right">Diperbarui {formatUpdated(material.updated_at)}</span>
+              </div>
+            </button>)}
           </div>
         ))}
       </div>

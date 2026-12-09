@@ -1,3 +1,8 @@
+import type { SupabaseClient } from 'https://esm.sh/@supabase/supabase-js@2';
+
+const FALLBACK_LOGO_PATH = '/assets/images/Standupindo%20Serang%20Logo.png';
+const PRODUCTION_SITE_URL = 'https://standupindoserang.com';
+
 function escapeHtml(value: string) {
   return value.replace(/[&<>"']/g, (character) => ({
     '&': '&amp;',
@@ -6,6 +11,37 @@ function escapeHtml(value: string) {
     '"': '&quot;',
     "'": '&#39;',
   })[character] ?? character);
+}
+
+export async function getTicketEmailLogoUrl(client: SupabaseClient, siteBaseUrl: string): Promise<string> {
+  const parsedSiteUrl = new URL(siteBaseUrl);
+  const siteUrl = ['localhost', '127.0.0.1'].includes(parsedSiteUrl.hostname)
+    ? PRODUCTION_SITE_URL
+    : parsedSiteUrl.origin;
+  const fallbackLogoUrl = new URL(FALLBACK_LOGO_PATH, siteUrl).toString();
+
+  try {
+    const { data, error } = await client.from('site_settings').select('logo_url').eq('id', 1).maybeSingle();
+    if (error) {
+      console.error('Email logo setting could not be loaded; using the default logo.', error.message);
+      return fallbackLogoUrl;
+    }
+
+    const configuredLogoUrl = typeof data?.logo_url === 'string' ? data.logo_url.trim() : '';
+    if (!configuredLogoUrl) return fallbackLogoUrl;
+
+    const logoUrl = new URL(configuredLogoUrl, siteUrl);
+    if (logoUrl.protocol !== 'https:' || logoUrl.username || logoUrl.password
+      || ['localhost', '127.0.0.1'].includes(logoUrl.hostname)) {
+      console.error('Email logo setting is not a public HTTPS URL; using the default logo.');
+      return fallbackLogoUrl;
+    }
+
+    return logoUrl.toString();
+  } catch (error) {
+    console.error('Email logo setting could not be resolved; using the default logo.', error);
+    return fallbackLogoUrl;
+  }
 }
 
 export function paymentConfirmationEmailHtml(order: {
@@ -20,7 +56,7 @@ export function paymentConfirmationEmailHtml(order: {
   time: string | null;
   venue: string | null;
   location: string | null;
-}, accessCode: string, ticketPageUrl: string, isFreePass = false) {
+}, accessCode: string, ticketPageUrl: string, logoAttachmentUrl: string, isFreePass = false) {
   const name = escapeHtml(order.full_name);
   const eventTitle = event.title.replace(/[\r\n]+/g, ' ').trim();
   const escapedEventTitle = escapeHtml(eventTitle);
@@ -28,7 +64,8 @@ export function paymentConfirmationEmailHtml(order: {
   const whatsapp = escapeHtml(order.whatsapp);
   const code = escapeHtml(accessCode);
   const ticketUrl = escapeHtml(ticketPageUrl);
-  const logoUrl = escapeHtml(new URL('/assets/images/Standupindo%20Serang%20Logo.png', ticketPageUrl).toString());
+  const logoContentId = 'standupindo-serang-logo';
+  const logoUrl = `cid:${logoContentId}`;
   const total = `Rp ${order.total_price.toLocaleString('id-ID')}`;
   const parsedDate = event.date ? Date.parse(`${event.date}T00:00:00Z`) : Number.NaN;
   const eventDate = Number.isNaN(parsedDate)
@@ -61,6 +98,11 @@ export function paymentConfirmationEmailHtml(order: {
 
   return {
     subject: `Pembayaran Tiket ${eventTitle} Berhasil — Lunas`,
+    attachments: [{
+      filename: 'standupindo-serang-logo.png',
+      path: logoAttachmentUrl,
+      content_id: logoContentId,
+    }],
     html: `<!doctype html>
 <html lang="id">
 <head>

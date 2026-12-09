@@ -29,7 +29,7 @@ export default async function handler(request, response) {
   if (process.env.VITE_SUPABASE_URL && process.env.VITE_SUPABASE_ANON_KEY) {
     try {
       const profileQuery = new URLSearchParams({
-        select: 'stage_name,bio',
+        select: 'stage_name,bio,photo_card,photo',
         slug: `eq.${slug}`,
         published: 'eq.true',
         status: 'eq.active',
@@ -62,7 +62,16 @@ export default async function handler(request, response) {
 
   const siteName = siteSettings?.site_name || SITE_NAME;
   const stageName = profile?.stage_name || 'Komika';
-  const imageUrl = new URL(siteSettings?.logo_url || DEFAULT_IMAGE, origin).toString();
+  const imageSource = profile?.photo_card || profile?.photo || siteSettings?.logo_url || DEFAULT_IMAGE;
+  let imageUrl = new URL(DEFAULT_IMAGE, origin).toString();
+  try {
+    const candidateImageUrl = new URL(imageSource, origin);
+    if (candidateImageUrl.protocol === 'https:' || candidateImageUrl.protocol === 'http:') {
+      imageUrl = candidateImageUrl.toString();
+    }
+  } catch (error) {
+    console.error('Invalid Komika share image URL.', error);
+  }
   const description = String(profile?.bio || `Kenali ${stageName}, komika dari ${siteName}.`).replace(/\s+/g, ' ').slice(0, 300);
   const title = `${stageName} — ${siteName}`;
 
@@ -82,7 +91,7 @@ export default async function handler(request, response) {
     <meta property="og:description" content="${escapeHtml(description)}">
     <meta property="og:url" content="${escapeHtml(canonicalUrl)}">
     <meta property="og:image" content="${escapeHtml(imageUrl)}">
-    <meta property="og:image:alt" content="Logo ${escapeHtml(siteName)}">
+    <meta property="og:image:alt" content="Foto ${escapeHtml(stageName)}">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="${escapeHtml(title)}">
     <meta name="twitter:description" content="${escapeHtml(description)}">
