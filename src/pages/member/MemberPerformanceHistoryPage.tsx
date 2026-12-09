@@ -37,6 +37,7 @@ function normalizeHistoryValue(value: string | null | undefined) {
 
 type ShareSummaryType = 'all' | 'total' | 'internal' | 'external' | 'mc' | 'mc-total' | 'mc-internal' | 'mc-external';
 type HistoryCategory = 'open-mic' | 'mc';
+const BRAND_LOGO_FALLBACK = '/assets/images/Standupindo%20Serang%20Logo.png';
 
 function roundedRect(context: CanvasRenderingContext2D, x: number, y: number, width: number, height: number, radius: number) {
   context.beginPath();
@@ -85,7 +86,7 @@ async function createSummaryImage(
   domain: string,
 ): Promise<Blob> {
   const [communityLogo, standupindoLogo, profilePhoto] = await Promise.all([
-    loadCanvasImage(branding.siteLogo || '/assets/images/Standupindo%20Serang%20Logo.png'),
+    loadCanvasImage(branding.siteLogo || BRAND_LOGO_FALLBACK),
     loadCanvasImage(branding.affiliationLogo || '/assets/images/image.png'),
     identity.photo ? loadCanvasImage(identity.photo) : Promise.resolve(null),
   ]);
@@ -109,7 +110,10 @@ async function createSummaryImage(
   context.arc(canvas.width, canvas.height, 270, 0, Math.PI * 2);
   context.fill();
 
-  if (communityLogo) drawContainedImage(context, communityLogo, 82, 60, 120, 120);
+  context.fillStyle = '#D62828';
+  roundedRect(context, 82, 60, 120, 120, 20);
+  context.fill();
+  if (communityLogo) drawContainedImage(context, communityLogo, 90, 68, 104, 104);
   context.fillStyle = theme.primary;
   context.font = '800 31px Arial, sans-serif';
   context.fillText('STANDUPINDO', 222, 105, 500);
@@ -772,7 +776,7 @@ export function MemberPerformanceHistoryPage({ router, embedded = false }: { rou
           <div className={`overflow-hidden rounded-2xl border shadow-sm ${isMcShare ? 'border-violet-200 bg-[#fff7f8]' : 'border-blue-200 bg-[#fff8f9]'}`}>
             <div className={`flex items-center justify-between gap-2 border-b px-3 py-2.5 sm:px-4 ${isMcShare ? 'border-violet-200' : 'border-blue-200'}`}>
               <div className="flex min-w-0 items-center gap-2">
-                <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt="" className="h-8 w-8 shrink-0 object-contain" />
+                <img src={settings.logo_url ?? BRAND_LOGO_FALLBACK} alt="" className="h-8 w-8 shrink-0 rounded-lg bg-[#D62828] p-1 object-contain" />
                   <p className="text-[10px] font-black leading-[1.15] tracking-[0.08em] text-[#6B1F2A] sm:text-xs">STANDUPINDO<br />SERANG</p>
               </div>
               <img src={settings.affiliation_logo_url ?? '/assets/images/image.png'} alt={settings.affiliation_name ?? 'Standupindo'} className="h-8 w-16 shrink-0 object-contain sm:h-9 sm:w-20" />

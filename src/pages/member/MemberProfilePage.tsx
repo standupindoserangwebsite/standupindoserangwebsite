@@ -298,7 +298,7 @@ export function MemberProfilePage({ router }: { router: Router }) {
             </div>
           </div>
 
-          {profileNotice && <StatusBanner message={profileNotice.message} variant={profileNotice.type} onDismiss={() => setProfileNotice(null)} />}
+          {profileNotice && <StatusBanner message={profileNotice.message} variant={profileNotice.type} onDismiss={() => setProfileNotice(null)} floating />}
 
           {!editingProfile && <MemberStageJourneySummary
             key={journeyRefresh}

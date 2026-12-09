@@ -13,6 +13,7 @@ import {
 import { paymentConfirmationEmailHtml } from '../_shared/ticket-email.ts';
 import { MIDTRANS_STATUS_API_BASE_URL } from '../_shared/midtrans.ts';
 import { publicSiteUrl } from '../_shared/public-site-url.ts';
+import { resendFromAddress } from '../_shared/resend.ts';
 
 type MidtransNotification = {
   order_id?: string;
@@ -127,7 +128,7 @@ async function sendConfirmationEmail(
         'User-Agent': 'standupindo-serang-ticketing/1.0',
       },
       body: JSON.stringify({
-        from: 'Standupindo Serang <onboarding@resend.dev>',
+        from: resendFromAddress(),
         to: [recipient],
         subject: content.subject,
         html: content.html,

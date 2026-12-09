@@ -16,12 +16,10 @@ Serang `gguiligvwnaqymmcfsjl`.
 - `MIDTRANS_SECRET_KEY` dan `RESEND_API_KEY` telah dipasang oleh pemilik project.
 - Tiga secret Ticket Access telah dibuat secara acak dan dipasang melalui Supabase
   CLI. Verifikasi daftar secret hanya menampilkan nama, bukan nilainya.
-- `PUBLIC_SITE_URL` belum memiliki domain produksi terkonfirmasi; untuk tes
-  Sandbox lokal nilainya sementara `http://localhost:5173`. URL ini bukan
-  konfigurasi produksi. Domain `standupindoserang.id` dan
-  `www.standupindoserang.id` belum berhasil di-resolve saat diperiksa pada
-  4 Desember 2026; pemilik juga mengonfirmasi belum memiliki domain. Tidak ada
-  URL Preview yang tersedia di konfigurasi lokal; jangan mengisi nilai tebakan.
+- `PUBLIC_SITE_URL` harus diset ke `https://standupindoserang.com` untuk produksi.
+  Nilai lokal `http://localhost:5173` hanya boleh dipakai untuk pengujian
+  sandbox. Domain `standupindoserang.com` dan `www.standupindoserang.com`
+  sudah ter-resolve pada pemeriksaan DNS terbaru.
 - Sebelum secret Ticket Access dibuat, database diperiksa dan berisi 0 order,
   0 kode akses, 0 instance tiket, dan 0 catatan percobaan login. Karena itu,
   pembuatan key baru tidak mengganti key yang sedang dipakai data tiket lama.
@@ -63,27 +61,29 @@ Tabel mencatat dampaknya bila suatu saat secret terkait hilang atau tidak cocok.
 
 ### Konfigurasi URL situs untuk tes dan produksi
 
-`PUBLIC_SITE_URL` sementara telah dipasang sebagai `http://localhost:5173`
-untuk pengujian Sandbox lokal. Source mengizinkan HTTP hanya untuk `localhost`;
-jangan gunakan nilai ini sebagai konfigurasi produksi. Sebelum rilis, ganti
-dengan origin HTTPS Serang yang benar-benar aktif, tanpa path, query, atau
-fragment. Jangan mengisi domain tebakan.
+`PUBLIC_SITE_URL` tetap harus memakai origin HTTPS produksi
+`https://standupindoserang.com` tanpa path, query, atau fragment. Callback
+checkout Midtrans juga memakai Origin request yang diverifikasi untuk domain
+Serang dan menormalkan `www` ke domain apex, sehingga nilai localhost yang
+tertinggal di konfigurasi tidak membuat callback pembelian baru kembali ke
+localhost. HTTP hanya diizinkan untuk localhost saat tes lokal.
 
 Source validasinya ada pada
 [`public-site-url.ts`](../supabase/functions/_shared/public-site-url.ts).
 Checkout, callback, dan tautan email yang membangun URL publik dapat gagal
 sampai konfigurasi ini tersedia.
 
-### Resend tanpa domain terverifikasi
+### Resend dengan domain terverifikasi
 
-Untuk tes tanpa domain sendiri, Edge Function pengiriman tiket sementara
-menggunakan `Standupindo Serang <onboarding@resend.dev>`. Pengirim uji bawaan
-Resend hanya dapat mengirim ke alamat email pemilik akun Resend yang
-terverifikasi; pengiriman ke alamat pembeli lain memerlukan domain pengirim yang
-diverifikasi. Setelah domain tersedia, ganti alamat pengirim di
-`ticketing-admin` dan `midtrans-notification`. Tautan tiket masih memakai
-`PUBLIC_SITE_URL`, sehingga tautan `localhost` hanya dapat dibuka dari perangkat
-yang menjalankan situs lokal.
+Edge Function pengiriman tiket sekarang memakai
+`noreply@standupindoserang.com` secara default melalui pengirim
+`Standupindo Serang`. Semua panggilan Resend dapat diganti melalui secret
+`RESEND_FROM_EMAIL`, tetapi alamat tersebut tetap dibatasi ke domain
+`standupindoserang.com`.
+
+Konfigurasi produksi tetap memerlukan `RESEND_API_KEY` dan `PUBLIC_SITE_URL`.
+Ganti `PUBLIC_SITE_URL` ke `https://standupindoserang.com` (tanpa path) sebelum
+mengirim email produksi. Tautan tidak boleh memakai `localhost` pada produksi.
 
 ## Catatan konfigurasi
 

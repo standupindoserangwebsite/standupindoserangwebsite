@@ -14,6 +14,7 @@ import { EmptyOpenMicState } from '@/components/ui/EmptyOpenMicState';
 import { SlidingTabIndicator } from '@/components/ui/SlidingTabIndicator';
 import { formatDate, getOpenMicNumbers, getOpenMicStatus } from '@/lib/format';
 import { LOGO_URL } from '@/lib/types';
+import { useSiteSettings } from '@/lib/useSiteSettings';
 import { MemberPerformanceHistoryPage } from '@/pages/member/MemberPerformanceHistoryPage';
 import { Modal } from '@/components/ui/Modal';
 import { MemberModal } from '@/components/member/MemberModal';
@@ -57,7 +58,15 @@ type OpenMicLineupPerformer = {
 type MemberOpenMicTab = 'upcoming' | 'history';
 type PerformerReceiptPreview = { performerId: string; blob: Blob; url: string; fileName: string };
 
-async function createPerformerReceiptImage(performer: PerformerSummary) {
+function getReceiptSiteHost() {
+  const { hostname, host } = window.location;
+  return hostname === 'localhost' || hostname === '127.0.0.1' ? 'standupindoserang.com' : host;
+}
+
+async function createPerformerReceiptImage(
+  performer: PerformerSummary,
+  branding: { logoUrl: string; siteName: string; shortName: string; siteHost: string },
+) {
   const recentAppearances = performer.appearances.slice(0, 10);
   const receipt = document.createElement('article');
   Object.assign(receipt.style, {
@@ -72,12 +81,24 @@ async function createPerformerReceiptImage(performer: PerformerSummary) {
   });
   const header = document.createElement('header');
   header.style.textAlign = 'center';
+  const logoFrame = document.createElement('div');
+  Object.assign(logoFrame.style, {
+    width: '56px',
+    height: '56px',
+    margin: '0 auto 8px',
+    padding: '5px',
+    borderRadius: '12px',
+    backgroundColor: '#D62828',
+    boxSizing: 'border-box',
+  });
   const logo = document.createElement('img');
   logo.alt = '';
-  Object.assign(logo.style, { display: 'block', height: '48px', width: 'auto', margin: '0 auto 8px', filter: 'grayscale(1) contrast(1.35)' });
-  logo.src = LOGO_URL;
+  logo.crossOrigin = 'anonymous';
+  Object.assign(logo.style, { display: 'block', height: '100%', width: '100%', objectFit: 'contain' });
+  logo.src = branding.logoUrl || LOGO_URL;
+  logoFrame.append(logo);
   const brand = document.createElement('p');
-  brand.textContent = 'STANDUPINDO SERANG';
+  brand.textContent = branding.shortName;
   Object.assign(brand.style, { margin: '0', fontSize: '13px', fontWeight: '800', letterSpacing: '1px' });
   const divider = document.createElement('div');
   Object.assign(divider.style, { marginTop: '12px', borderTop: '1px dashed #71717a', borderBottom: '1px dashed #71717a', height: '4px' });
@@ -88,9 +109,9 @@ async function createPerformerReceiptImage(performer: PerformerSummary) {
   subtitle.textContent = 'COMEDIAN RECAP · SEPANJANG MASA';
   Object.assign(subtitle.style, { margin: '0', fontSize: '9px', fontWeight: '700', letterSpacing: '1.5px' });
   const subtitleBrand = document.createElement('p');
-  subtitleBrand.textContent = 'DI STANDUPINDO SERANG';
+  subtitleBrand.textContent = `DI ${branding.siteName.toLocaleUpperCase('id-ID')}`;
   Object.assign(subtitleBrand.style, { margin: '3px 0 0', fontSize: '9px', fontWeight: '700', letterSpacing: '1px' });
-  header.append(logo, brand, divider, title, subtitle, subtitleBrand);
+  header.append(logoFrame, brand, divider, title, subtitle, subtitleBrand);
 
   const meta = document.createElement('div');
   Object.assign(meta.style, { margin: '18px 0', padding: '12px 0', borderTop: '1px dashed #a1a1aa', borderBottom: '1px dashed #a1a1aa', fontSize: '11px', lineHeight: '1.8' });
@@ -141,7 +162,7 @@ async function createPerformerReceiptImage(performer: PerformerSummary) {
   sourceLabel.textContent = 'BASED ON RECORDED OPEN MIC DATA';
   sourceLabel.style.margin = '0';
   const sourceLink = document.createElement('p');
-  sourceLink.textContent = window.location.host;
+  sourceLink.textContent = branding.siteHost;
   sourceLink.style.margin = '4px 0 0';
   sourceLink.style.textDecoration = 'underline';
   source.append(sourceLabel, sourceLink);
@@ -198,6 +219,7 @@ function formatInstagramHandle(value: string): string {
 }
 
 export function OpenMicPage({ router }: { router: Router }) {
+  const { settings } = useSiteSettings();
   const isMemberPage = router.path === '/member/open-mic';
   const [memberTab, setMemberTab] = useState<MemberOpenMicTab>('upcoming');
   const memberTabsRef = useRef<HTMLDivElement>(null);
@@ -396,7 +418,12 @@ export function OpenMicPage({ router }: { router: Router }) {
     setReceiptGenerating(true);
     setReceiptPreview(null);
     setReceiptFeedback('');
-    void createPerformerReceiptImage(sharePerformer)
+    void createPerformerReceiptImage(sharePerformer, {
+      logoUrl: settings.logo_url ?? LOGO_URL,
+      siteName: settings.site_name,
+      shortName: settings.site_short_name || settings.site_name,
+      siteHost: getReceiptSiteHost(),
+    })
       .then((blob) => {
         if (!active) return;
         const safeName = sharePerformer.stageName.replace(/[^\p{L}\p{N}-]+/gu, '-').toLowerCase();
@@ -420,7 +447,7 @@ export function OpenMicPage({ router }: { router: Router }) {
       active = false;
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
-  }, [sharePerformer]);
+  }, [sharePerformer, settings.logo_url, settings.site_name, settings.site_short_name]);
 
   function openPerformerSharePreview(performer: PerformerSummary) {
     if (performer.appearances.length === 0) {

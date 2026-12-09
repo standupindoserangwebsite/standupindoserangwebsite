@@ -126,7 +126,7 @@ export function TicketSelectionPage({ router, slug }: Props) {
                 : 'Tiket belum tersedia. Penjualan tiket mungkin belum dibuka atau kategori tiket masih disiapkan.'} />
             ) : (
               <div className="grid gap-3 sm:gap-4">
-                {allCategoriesSoldOut && <p role="status" className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-bold text-red-800">Seluruh kategori tiket yang ditawarkan sudah sold out.</p>}
+                {allCategoriesSoldOut && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-bold text-amber-900">Seluruh kategori tiket yang ditawarkan sudah sold out.</p>}
                 {!hasOnlineTickets && hasAvailableOtsTickets && <p role="status" className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-900">Penjualan tiket online sudah ditutup. Tiket OTS masih tersedia dan dapat dibeli langsung di lokasi.</p>}
                 {tickets.map((ticket) => {
                   const externalTicketUrl = ticket.available_public && ticket.ticket_url && /^https?:\/\//i.test(ticket.ticket_url)
@@ -153,14 +153,14 @@ export function TicketSelectionPage({ router, slug }: Props) {
                           <p className="mt-0.5 text-xl font-black tracking-tight text-slate-900">{formatPrice(ticket.available_public ? ticket.price : ticket.ots_price ?? ticket.price)}</p>
                         </div>
                         {soldOut ? (
-                          <button type="button" disabled className="btn-primary !min-h-11 !rounded-xl !px-4 !py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60">
+                          <span role="status" className="inline-flex min-h-11 items-center rounded-xl bg-slate-100 px-4 py-2.5 text-sm font-bold text-slate-700">
                             Sold out
-                          </button>
+                          </span>
                         ) : temporarilyUnavailable ? (
                           <div role="status" className="max-w-xs text-right">
-                            <button type="button" disabled className="btn-primary !min-h-11 !rounded-xl !px-4 !py-2.5 text-sm disabled:cursor-not-allowed disabled:opacity-60">
+                            <span className="inline-flex min-h-11 items-center rounded-xl bg-blue-50 px-4 py-2.5 text-sm font-bold text-blue-800">
                               Sedang diproses
-                            </button>
+                            </span>
                             <p className="mt-1 text-xs font-semibold leading-5 text-amber-800">
                               Menunggu pembayaran atau verifikasi admin.
                             </p>

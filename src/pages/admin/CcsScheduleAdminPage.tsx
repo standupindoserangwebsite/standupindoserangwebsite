@@ -264,8 +264,8 @@ export function CcsScheduleAdminPage() {
     <div className="space-y-5">
       <WorkspacePageHeader eyebrow="Menu Lainnya" title="Jadwal Serang Sharing" subtitle="Atur jadwal Serang Sharing yang ditampilkan di halaman Home." />
 
-      {message && <StatusBanner message={message} variant="success" onDismiss={() => setMessage('')} />}
-      {errorMessage && <StatusBanner message={errorMessage} variant="error" onDismiss={() => setErrorMessage('')} />}
+      {message && <StatusBanner message={message} variant="success" onDismiss={() => setMessage('')} floating />}
+      {errorMessage && <StatusBanner message={errorMessage} variant="error" onDismiss={() => setErrorMessage('')} floating />}
 
       {loading && <div className="h-56 skeleton rounded-2xl" />}
 

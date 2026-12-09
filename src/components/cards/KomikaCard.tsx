@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import type { Komika } from '@/lib/types';
 import type { Router } from '@/lib/router';
 import { SocialIconButton } from '@/components/ui/SocialIconButton';
 import { formatStageName, normalizeSpecialties } from '@/lib/format';
 
 export function KomikaCard({ komika, router }: { komika: Pick<Komika, 'stage_name' | 'slug' | 'photo' | 'photo_card' | 'instagram_url' | 'tiktok_url' | 'youtube_url' | 'specialties'>; router: Router }) {
+  const [imageLoaded, setImageLoaded] = useState(false);
   const specialties = normalizeSpecialties(komika.specialties);
   const cardPhoto = komika.photo_card || komika.photo;
   const stageName = formatStageName(komika.stage_name);
@@ -32,7 +34,8 @@ export function KomikaCard({ komika, router }: { komika: Pick<Komika, 'stage_nam
           width={600}
           height={1000}
           loading="lazy"
-          className="absolute inset-0 h-full w-full object-cover object-top transition-transform duration-500 group-hover:scale-[1.04]"
+          onLoad={() => setImageLoaded(true)}
+          className={`absolute inset-0 h-full w-full object-cover object-top transition-[opacity,transform] duration-300 ease-out group-hover:scale-[1.04] ${imageLoaded ? 'opacity-100' : 'opacity-0'}`}
         />
       ) : (
         <div className="absolute inset-0 flex items-center justify-center bg-gradient-to-br from-blue-300 via-blue-600 to-indigo-950 text-6xl font-black text-white">

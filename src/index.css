@@ -2122,8 +2122,16 @@
 
 @layer utilities {
   .route-transition {
-    animation: routeEnter 0.48s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation: routeEnter 0.34s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: 50% 0;
+  }
+
+  .route-transition .animate-fade-in {
+    animation: none;
+  }
+
+  .komika-grid-appear {
+    animation: komikaGridAppear 200ms ease-out both;
   }
 
   .route-return {
@@ -2199,9 +2207,13 @@
 }
 
 @keyframes routeEnter {
-  from { opacity: 0; transform: translateY(14px) scale(0.992); }
-  65% { opacity: 1; transform: translateY(-2px) scale(1.001); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes komikaGridAppear {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 
 .material-editor-toolbar {
@@ -2411,7 +2423,9 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .route-return {
+  .route-transition,
+  .route-return,
+  .komika-grid-appear {
     animation: none;
   }
 }

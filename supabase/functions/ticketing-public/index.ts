@@ -210,7 +210,7 @@ serve(async (request) => {
       if (eventError || !event || !order.ticket_id) return json({ error: 'Event order tidak ditemukan.' }, 404);
       let checkoutBaseUrl: string;
       try {
-        checkoutBaseUrl = publicSiteUrl();
+        checkoutBaseUrl = publicSiteUrl(request.headers.get('origin'));
       } catch (error) {
         return json({ error: error instanceof Error ? error.message : 'PUBLIC_SITE_URL belum dikonfigurasi.' }, 503);
       }

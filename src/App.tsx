@@ -49,7 +49,7 @@ import { MemberNotificationCountsProvider } from '@/components/nav/MemberNotific
 const EvaluatorEvaluationPage = lazy(() => import('@/pages/evaluator/EvaluatorEvaluationPage').then(({ EvaluatorEvaluationPage }) => ({ default: EvaluatorEvaluationPage })));
 import { EmptyState } from '@/components/ui/EmptyState';
 import { AppCredit } from '@/components/AppCredit';
-import { clearPageMetadata, setPageMetadata } from '@/lib/seo';
+import { clearPageMetadata, setPageMetadata, setSiteLogo } from '@/lib/seo';
 
 function updateSeo(path: string, siteName: string) {
   const pages: Record<string, { title: string; description: string }> = {
@@ -231,8 +231,9 @@ function RoutedApp() {
   const { settings, refreshSettings } = useSiteSettings();
   const { session, loading, isMember } = useAuth();
   useEffect(() => {
+    setSiteLogo(settings.logo_url);
     updateSeo(router.path, settings.site_name);
-  }, [router.path, settings.site_name]);
+  }, [router.path, settings.logo_url, settings.site_name]);
 
   if (router.path.startsWith('/admin')) return <ProtectedAdmin router={router} settings={settings} onSettingsUpdated={refreshSettings} />;
   if (router.path === '/member/login' || router.path.startsWith('/member')) {

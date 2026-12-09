@@ -4,6 +4,7 @@ import { accessCodeHash, createAccessCode, encryptSecret, normalizeWhatsapp, ran
 import { paymentConfirmationEmailHtml } from '../_shared/ticket-email.ts';
 import { chunkValues, fetchAllPages } from '../_shared/pagination.ts';
 import { publicSiteUrl } from '../_shared/public-site-url.ts';
+import { resendFromAddress } from '../_shared/resend.ts';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -720,7 +721,7 @@ serve(async (request) => {
                   'User-Agent': 'standupindo-serang-ticketing/1.0',
                 },
                 body: JSON.stringify({
-                  from: 'Standupindo Serang <onboarding@resend.dev>',
+                  from: resendFromAddress(),
                   to: [recipientEmail],
                   subject: emailContent.subject,
                   html: emailContent.html,
@@ -1144,7 +1145,7 @@ serve(async (request) => {
                 'User-Agent': 'standupindo-serang-ticketing/1.0',
               },
               body: JSON.stringify({
-                from: 'Standupindo Serang <onboarding@resend.dev>',
+                from: resendFromAddress(),
                 to: [recipientEmail],
                 subject: emailContent.subject,
                 html: emailContent.html,
@@ -1244,7 +1245,7 @@ serve(async (request) => {
             'User-Agent': 'standupindo-serang-ticketing/1.0',
           },
           body: JSON.stringify({
-            from: 'Standupindo Serang <onboarding@resend.dev>',
+            from: resendFromAddress(),
             to: [recipientEmail],
             subject: emailContent.subject,
             html: emailContent.html,

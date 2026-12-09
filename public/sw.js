@@ -1,4 +1,4 @@
-const CACHE_NAME = 'standupindo-serang-shell-v17';
+const CACHE_NAME = 'standupindo-serang-shell-v18';
 const APP_SHELL = [
   '/',
   '/index.html',
@@ -29,6 +29,10 @@ self.addEventListener('activate', (event) => {
 });
 
 self.addEventListener('push', (event) => {
+  if (typeof Notification !== 'undefined' && Notification.permission !== 'granted') {
+    return;
+  }
+
   let payload = {};
   try {
     const parsed = event.data ? event.data.json() : {};
@@ -51,6 +55,7 @@ self.addEventListener('push', (event) => {
     body: typeof payload.body === 'string' ? payload.body : 'Ada informasi baru untuk kamu.',
     icon: '/assets/images/favicon.png?v=6',
     badge: '/assets/images/favicon.png?v=6',
+    silent: false,
     tag: typeof payload.tag === 'string' ? payload.tag : undefined,
     data: { url: typeof payload.url === 'string' ? payload.url : '/' },
     ...(image ? { image } : {}),
@@ -59,10 +64,16 @@ self.addEventListener('push', (event) => {
     try {
       await self.registration.showNotification(title, options);
     } catch (error) {
-      if (!image) throw error;
-      const fallbackOptions = { ...options };
-      delete fallbackOptions.image;
-      await self.registration.showNotification(title, fallbackOptions);
+      console.warn('Push notification could not be shown.', error);
+      if (image) {
+        try {
+          const fallbackOptions = { ...options };
+          delete fallbackOptions.image;
+          await self.registration.showNotification(title, fallbackOptions);
+        } catch (fallbackError) {
+          console.error('Push notification fallback could not be shown.', fallbackError);
+        }
+      }
     }
   })());
 });

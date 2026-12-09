@@ -4,6 +4,7 @@ import { supabase } from '@/lib/supabase';
 
 type PushState = 'loading' | 'unsupported' | 'not-installed' | 'permission-denied' | 'not-enabled' | 'enabled';
 type PushSubscriptionResponse = { public_key?: string; error?: string };
+type PushMessage = { text: string; variant: 'success' | 'error' };
 const DEVICE_TOKEN_KEY = 'standupindo-push-device-token';
 
 type PushAppIdentity = 'public' | 'admin' | 'member';
@@ -89,7 +90,7 @@ function getDeviceToken(): string {
 export function PushNotificationSettings() {
   const [status, setStatus] = useState<PushState>('loading');
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState<string | null>(null);
+  const [message, setMessage] = useState<PushMessage | null>(null);
 
   const refreshStatus = useCallback(async () => {
     const unsupportedReason = getUnsupportedReason();
@@ -102,6 +103,23 @@ export function PushNotificationSettings() {
       return;
     }
     if (Notification.permission === 'denied') {
+      try {
+        const registration = await getPushRegistration();
+        const subscription = await registration?.pushManager.getSubscription();
+        if (subscription) {
+          await supabase.functions.invoke('manage-push-subscription', {
+            body: {
+              action: 'delete',
+              app_identity: getPushAppIdentity(),
+              guest_token: getDeviceToken(),
+              endpoint: subscription.endpoint,
+            },
+          });
+          await subscription.unsubscribe();
+        }
+      } catch (error) {
+        console.error('failed to clean up denied web push subscription', error);
+      }
       setStatus('permission-denied');
       return;
     }
@@ -124,7 +142,7 @@ export function PushNotificationSettings() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refreshStatus]);
 
-  async function invokePushAction(action: 'public_key' | 'upsert' | 'delete', payload: Record<string, unknown> = {}) {
+  async function invokePushAction(action: 'public_key' | 'upsert' | 'delete' | 'test', payload: Record<string, unknown> = {}) {
     const guestToken = getDeviceToken();
     const { data, error } = await supabase.functions.invoke<PushSubscriptionResponse>('manage-push-subscription', {
       body: { action, app_identity: getPushAppIdentity(), guest_token: guestToken, ...payload },
@@ -185,7 +203,36 @@ export function PushNotificationSettings() {
       setMessage(null);
     } catch (error) {
       const text = error instanceof Error ? error.message : 'Notifikasi gagal diaktifkan.';
-      setMessage(text);
+      setMessage({ text, variant: 'error' });
+      await refreshStatus();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function sendTestNotification() {
+    setBusy(true);
+    setMessage(null);
+    try {
+      const registration = await getPushRegistration();
+      await waitForPushWorker(registration);
+      const subscription = await registration.pushManager.getSubscription();
+      if (!subscription) throw new Error('Subscription perangkat belum aktif. Aktifkan notifikasi terlebih dahulu.');
+      if (Notification.permission !== 'granted') throw new Error('Izin notifikasi belum diberikan pada perangkat ini.');
+
+      const result = await invokePushAction('test');
+      if (!(result as PushSubscriptionResponse & { success?: boolean; sent?: number }).success) {
+        throw new Error('Server tidak mengirim notifikasi uji.');
+      }
+      setMessage({
+        text: 'Notifikasi uji berhasil dikirim. Periksa panel notifikasi perangkat jika pop-up belum terlihat.',
+        variant: 'success',
+      });
+    } catch (error) {
+      setMessage({
+        text: error instanceof Error ? error.message : 'Notifikasi uji gagal dikirim.',
+        variant: 'error',
+      });
       await refreshStatus();
     } finally {
       setBusy(false);
@@ -213,6 +260,9 @@ export function PushNotificationSettings() {
       {status === 'permission-denied' && (
         <p className="mt-3 text-xs leading-5 text-slate-500">Izinkan notifikasi untuk situs ini di pengaturan browser.</p>
       )}
+      {isIosDevice() && status === 'enabled' && (
+        <p className="mt-3 text-xs leading-5 text-slate-500">iOS membutuhkan iOS 16.4 atau lebih baru dan aplikasi dibuka dari ikon Tambahkan ke Layar Utama.</p>
+      )}
       {status === 'unsupported' && (
         <p className="mt-3 text-xs leading-5 text-slate-500">{getUnsupportedReason()}</p>
       )}
@@ -229,9 +279,29 @@ export function PushNotificationSettings() {
         </button>
       )}
 
+      {status === 'enabled' && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void sendTestNotification()}
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-bold text-slate-800 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        >
+          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
+          Kirim Notifikasi Uji
+        </button>
+      )}
+
       {message && (
-        <p role="alert" className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 text-sm leading-5 text-red-700">
-          {message}
+        <p
+          role={message.variant === 'error' ? 'alert' : 'status'}
+          aria-live={message.variant === 'error' ? 'assertive' : 'polite'}
+          className={`mt-3 rounded-xl px-3.5 py-3 text-sm leading-5 ${
+            message.variant === 'success'
+              ? 'bg-emerald-50 text-emerald-800 ring-1 ring-emerald-200'
+              : 'bg-red-50 text-red-700 ring-1 ring-red-200'
+          }`}
+        >
+          {message.text}
         </p>
       )}
     </section>

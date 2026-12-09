@@ -34,7 +34,7 @@ Target ini belum dapat dinyatakan tercapai hanya dari kesamaan source code. Perb
 | Data terpisah | Database Serang masih berisi 2 event dan 3 Open Mic berlokasi “Cilegon”, seluruhnya published; ditemukan pula 1 akun Auth berdomain Cilegon. | 🟥 **BLOCKER** — jangan hapus sebelum backup, inventaris dependensi, dan persetujuan daftar data |
 | Role | Guard/navigasi dan sejumlah perbaikan Admin sudah diperiksa. Tes end-to-end untuk semua role di Cilegon dan Serang belum lengkap. | 🟥 **Matriks role belum lulus** |
 | Integrasi | Status Midtrans, Resend/domain, secrets ticketing, dan push/Vault di bawah berasal dari catatan konfigurasi terakhir; harus diverifikasi ulang. | 🟨 **Perlu konfigurasi/verifikasi** sebelum production |
-| Domain/hosting | Domain `standupindoserang.id` dan `www.standupindoserang.id` tidak resolve ketika diperiksa. Vercel CLI tidak tersedia dan target hosting production belum diverifikasi. | 🟥 **BLOCKER** untuk publish dan konfigurasi URL |
+| Domain/hosting | Domain produksi `standupindoserang.com` sudah mengarah ke IP DNS yang aktif dan dapat dipakai sebagai target domain. Sertifikat TLS serta konfigurasi project hosting/Vercel tetap perlu diverifikasi saat deployment. | 🟨 **Perlu verifikasi deployment** |
 | Frontend | Typecheck, ESLint terpilih, dan build terakhir berhasil. Build memberi peringatan chunk Admin di atas 500 kB. Banyak perubahan lokal/uncommitted masih ada. | 🟩 Build lulus; 🟥 **belum menjadi release aman** |
 | Publish | Tidak ada deployment frontend yang diverifikasi. | 🟥 **BELUM PUBLISH** |
 

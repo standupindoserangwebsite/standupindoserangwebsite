@@ -1341,7 +1341,7 @@ export function AdminPage({ router, settings, onSettingsUpdated }: Props) {
         {/* Main Content */}
         <main className="min-w-0 flex-1 p-4 lg:p-8">
           {notice && (
-            <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} className="mb-5" />
+            <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} floating />
           )}
           {section !== 'dashboard' && !sectionHasOwnBackButton && <button type="button" onClick={section === 'profile-settings' ? () => navigateSection('more') : returnToPreviousAdminMenu} className="mb-4 inline-flex min-h-10 items-center gap-2 rounded-xl border border-blue-100 bg-white px-3 text-sm font-bold text-blue-700 shadow-sm transition hover:border-blue-200 hover:bg-blue-50">
             <ArrowLeft className="h-4 w-4" /> Kembali
@@ -2961,7 +2961,7 @@ function RegistrantsView({ openMicId, komika, onBack, initialRegistrationId }: {
       )}
 
       {notice && (
-        <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} className="mb-4" />
+        <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} floating />
       )}
 
       <div className="relative">
@@ -3405,7 +3405,7 @@ function EventParticipantsView({ eventId, onBack, initialParticipantId }: { even
         <div className="mt-4 flex justify-end"><button onClick={() => window.print()} className="btn-secondary !rounded-xl !px-3 !py-2.5 text-xs sm:text-sm"><Printer className="h-4 w-4" /> Print</button></div>
         <div className="mt-3 flex flex-wrap gap-4 text-sm"><span className="font-semibold text-slate-700">{counts.all} Peserta</span>{counts.pending > 0 && <span className="font-semibold text-amber-600">{counts.pending} Menunggu</span>}{counts.approved > 0 && <span className="font-semibold text-green-600">{counts.approved} Disetujui</span>}{counts.rejected > 0 && <span className="font-semibold text-red-600">{counts.rejected} Ditolak</span>}</div>
       </div>
-      {notice && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} className="mb-4" />}
+      {notice && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} floating />}
       <div className="relative"><Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" /><input value={search} onChange={(e) => setSearch(e.target.value)} className="input-field pl-10" placeholder="Cari nama atau nama panggung..." /></div>
       <div className="flex gap-2 overflow-x-auto pb-1">{tabs.map((tab) => <button key={tab.key} onClick={() => setFilter(tab.key)} className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${filter === tab.key ? 'bg-blue-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200'}`}>{tab.label} <span className="ml-1 opacity-70">{counts[tab.key]}</span></button>)}</div>
       {loading && <div className="space-y-3">{[1, 2].map((item) => <div key={item} className="h-24 skeleton" />)}</div>}

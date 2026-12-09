@@ -207,7 +207,7 @@ export function MerchAdminPage({ settings, onSaved }: { settings: SiteSettings; 
         title="Merch Standupindo Serang"
         subtitle="Kelola satu banner promosi dan tautan toko marketplace Standupindo Serang."
       />
-      {notice && !isFormOpen && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} />}
+      {notice && !isFormOpen && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} floating />}
 
       {hasMerchConfiguration(settings) && !isFormOpen && (
         <section className="max-w-3xl overflow-hidden rounded-2xl border border-blue-100 bg-white shadow-sm">
@@ -260,7 +260,7 @@ export function MerchAdminPage({ settings, onSaved }: { settings: SiteSettings; 
         size="lg"
       >
         <form onSubmit={(event) => void saveChanges(event)} className="space-y-4">
-        {notice && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} />}
+        {notice && <StatusBanner message={notice.message} variant={notice.variant} onDismiss={() => setNotice(null)} floating />}
         <div>
           <div>
             <p className="text-sm leading-5 text-slate-600">Satu konfigurasi untuk banner promosi dan tautan toko Standupindo Serang.</p>

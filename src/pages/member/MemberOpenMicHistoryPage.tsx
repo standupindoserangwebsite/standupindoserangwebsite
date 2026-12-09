@@ -237,7 +237,7 @@ export function MemberOpenMicHistoryPage({ router }: { router: Router }) {
       <PageHeader router={router} title="Riwayat Open Mic" subtitle="Catat pengalaman tampil Open Mic dan pengalaman menjadi MC." />
       <div className="container-app py-6 sm:py-8">
         {error && <div role="alert" className="mb-4 flex items-start gap-2 rounded-2xl border border-red-200 bg-red-50 p-3 text-sm text-red-700"><AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />{error}</div>}
-        {operationNotice && <StatusBanner message={operationNotice.message} variant={operationNotice.type} onDismiss={() => setOperationNotice(null)} className="mb-4" />}
+        {operationNotice && <StatusBanner message={operationNotice.message} variant={operationNotice.type} onDismiss={() => setOperationNotice(null)} floating />}
         <div className="mx-auto max-w-2xl space-y-3">
           <div className="flex items-center justify-between gap-3">
             <div><h2 className="text-lg font-extrabold text-slate-900">Aktivitas Open Mic</h2><p className="mt-0.5 text-xs text-slate-500">Riwayat tampil dan pengalaman MC tercatat terpisah.</p></div>
