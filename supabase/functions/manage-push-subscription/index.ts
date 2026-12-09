@@ -30,6 +30,11 @@ function response(body: Record<string, unknown>, status = 200) {
   });
 }
 
+function getErrorCode(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return null;
+  return typeof error.code === 'string' ? error.code : null;
+}
+
 async function sha256(value: string): Promise<string> {
   const bytes = new TextEncoder().encode(value);
   const digest = await crypto.subtle.digest('SHA-256', bytes);
@@ -157,7 +162,13 @@ serve(async (request) => {
         subscription = result.data;
         subscriptionError = result.error;
       }
-      if (subscriptionError) return response({ error: 'Subscription perangkat tidak dapat diperiksa.' }, 500);
+      if (subscriptionError) {
+        console.error('failed to look up push subscription for test', subscriptionError);
+        const code = getErrorCode(subscriptionError);
+        return response({
+          error: `Subscription perangkat tidak dapat diperiksa.${code ? ` (kode ${code})` : ''}`,
+        }, 500);
+      }
       if (!subscription) return response({ error: 'Subscription perangkat tidak ditemukan.' }, 404);
 
       const result = await fetch(`${supabaseUrl}/functions/v1/send-web-push`, {

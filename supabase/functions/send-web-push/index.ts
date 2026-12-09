@@ -52,6 +52,11 @@ function response(body: Record<string, unknown>, status = 200) {
   });
 }
 
+function getErrorCode(error: unknown): string | null {
+  if (typeof error !== 'object' || error === null || !('code' in error)) return null;
+  return typeof error.code === 'string' ? error.code : null;
+}
+
 async function sha256Fingerprint(value: string): Promise<string> {
   const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(value));
   return Array.from(new Uint8Array(digest)).map((byte) => byte.toString(16).padStart(2, '0')).join('');
@@ -204,7 +209,7 @@ async function loadTestSubscriptionById(adminClient: ReturnType<typeof createCli
   return (data as SubscriptionRow | null) ?? null;
 }
 
-async function sendToSubscriptions(adminClient: ReturnType<typeof createClient>, subscriptions: SubscriptionRow[], payload: PushPayload): Promise<{ sent: number; removed: number; failed: number }> {
+async function sendToSubscriptions(adminClient: ReturnType<typeof createClient>, subscriptions: SubscriptionRow[], payload: PushPayload): Promise<{ sent: number; removed: number; failed: number; failureStatusCodes: number[] }> {
   const results = await Promise.allSettled(subscriptions.map(async (subscription) => {
     try {
       await webpush.sendNotification({ endpoint: subscription.endpoint, keys: { p256dh: subscription.p256dh, auth: subscription.auth } }, JSON.stringify(payload), { TTL: 86400 });
@@ -216,14 +221,20 @@ async function sendToSubscriptions(adminClient: ReturnType<typeof createClient>,
         return 'removed' as const;
       }
       console.error('web push failed', { subscriptionId: subscription.id, statusCode, error });
-      return 'failed' as const;
+      return { status: 'failed' as const, statusCode };
     }
   }));
   return results.reduce((summary, result) => {
-    if (result.status === 'fulfilled') summary[result.value] += 1;
-    else summary.failed += 1;
+    if (result.status === 'rejected') {
+      summary.failed += 1;
+    } else if (result.value === 'sent' || result.value === 'removed') {
+      summary[result.value] += 1;
+    } else {
+      summary.failed += 1;
+      if (result.value.statusCode > 0) summary.failureStatusCodes.push(result.value.statusCode);
+    }
     return summary;
-  }, { sent: 0, removed: 0, failed: 0 });
+  }, { sent: 0, removed: 0, failed: 0, failureStatusCodes: [] as number[] });
 }
 
 async function sendForUsers(
@@ -432,6 +443,22 @@ serve(async (request) => {
         url,
         tag: `manual-test:${subscription.id}`,
       });
+      if (summary.failed > 0) {
+        return response({
+          success: false,
+          error: `Penyedia push gagal menerima notifikasi uji${summary.failureStatusCodes.length ? ` (HTTP ${summary.failureStatusCodes.join(', ')})` : ''}.`,
+          ...summary,
+        }, 502);
+      }
+      if (summary.sent === 0) {
+        return response({
+          success: false,
+          error: summary.removed > 0
+            ? 'Subscription perangkat sudah kedaluwarsa. Aktifkan ulang notifikasi pada perangkat ini.'
+            : 'Tidak ada notifikasi uji yang diterima oleh penyedia push.',
+          ...summary,
+        }, 502);
+      }
       return response({ success: true, test: true, ...summary });
     }
 
@@ -485,6 +512,9 @@ serve(async (request) => {
     return response({ success: true, ...summary });
   } catch (error) {
     console.error('web push dispatch failed', error);
-    return response({ error: 'Pengiriman Web Push gagal.' }, 500);
+    const code = getErrorCode(error);
+    return response({
+      error: `Pengiriman Web Push gagal.${code ? ` (kode ${code})` : ''}`,
+    }, 500);
   }
 });

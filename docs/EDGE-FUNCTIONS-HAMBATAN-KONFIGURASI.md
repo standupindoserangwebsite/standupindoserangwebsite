@@ -220,6 +220,12 @@ Key Production sebelum proses cutover pada
   Jangan menyalin token atau data pribadi ke log/chat.
 - **Push:** uji pengiriman dari jalur server yang semestinya; CORS sudah diuji,
   tetapi pengiriman push end-to-end belum dibuktikan dalam audit ini.
+- **Diagnostik uji Push:** source kini menampilkan pesan response Edge Function
+  alih-alih error generik, menganggap uji gagal jika penyedia Push tidak menerima
+  notifikasi, dan menyertakan kode error database yang aman bila tersedia.
+  Perubahan frontend dan Edge Function ini belum di-deploy; pengujian mobile
+  end-to-end tetap perlu dilakukan setelah deployment dan memerlukan perangkat
+  yang sudah mengaktifkan subscription.
 - **Statistik dashboard:** buka Dashboard Admin Tiket dan periksa
   `ticketing-admin` → Logs pada waktu request `scanner-summary`. Error statistik
   sebelumnya masih perlu ditelusuri lewat pesan/log runtime; status ACTIVE dan

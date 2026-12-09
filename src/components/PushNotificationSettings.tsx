@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Bell, CheckCircle2, LoaderCircle } from 'lucide-react';
+import { getFunctionErrorMessage } from '@/lib/function-errors';
 import { supabase } from '@/lib/supabase';
 
 type PushState = 'loading' | 'unsupported' | 'not-installed' | 'permission-denied' | 'not-enabled' | 'enabled';
-type PushSubscriptionResponse = { public_key?: string; error?: string };
+type PushSubscriptionResponse = { public_key?: string; error?: string; success?: boolean; sent?: number };
 type PushMessage = { text: string; variant: 'success' | 'error' };
 const DEVICE_TOKEN_KEY = 'standupindo-push-device-token';
 
@@ -147,7 +148,7 @@ export function PushNotificationSettings() {
     const { data, error } = await supabase.functions.invoke<PushSubscriptionResponse>('manage-push-subscription', {
       body: { action, app_identity: getPushAppIdentity(), guest_token: guestToken, ...payload },
     });
-    if (error) throw new Error(error.message || 'Permintaan notifikasi gagal.');
+    if (error) throw new Error(await getFunctionErrorMessage(error, 'Permintaan notifikasi gagal.'));
     if (data?.error) throw new Error(data.error);
     return data;
   }
@@ -221,11 +222,11 @@ export function PushNotificationSettings() {
       if (Notification.permission !== 'granted') throw new Error('Izin notifikasi belum diberikan pada perangkat ini.');
 
       const result = await invokePushAction('test');
-      if (!(result as PushSubscriptionResponse & { success?: boolean; sent?: number }).success) {
-        throw new Error('Server tidak mengirim notifikasi uji.');
+      if (!result?.success || result.sent !== 1) {
+        throw new Error(result?.error || 'Server belum berhasil mengirim notifikasi uji ke penyedia push.');
       }
       setMessage({
-        text: 'Notifikasi uji berhasil dikirim. Periksa panel notifikasi perangkat jika pop-up belum terlihat.',
+        text: 'Notifikasi uji diterima oleh penyedia push. Periksa panel notifikasi perangkat jika belum terlihat.',
         variant: 'success',
       });
     } catch (error) {
