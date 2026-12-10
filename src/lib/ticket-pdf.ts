@@ -69,6 +69,7 @@ async function loadPosterData(url: string): Promise<{ data: string; width: numbe
 
 async function loadLogoData(logoUrl?: string | null): Promise<{ data: string; width: number; height: number }> {
   const image = new Image();
+  image.crossOrigin = 'anonymous';
   image.src = logoUrl || LOGO_URL;
   try {
     await image.decode();
