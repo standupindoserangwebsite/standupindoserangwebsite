@@ -52,6 +52,9 @@ export function AppShell({ router, settings, children }: AppShellProps) {
   const isPublicMainPage = ['/', '/open-mic', '/event', '/komika', '/more'].includes(router.path);
   const isPublicDetailPage = /^\/(open-mic|event|komika)\/[^/]+$/.test(router.path);
   const isPublicNavyPage = isPublicMainPage || isPublicDetailPage;
+  const publicBackgroundClass = isPublicNavyPage || isEventDocumentationPage
+    ? 'public-page-background-dark'
+    : 'public-page-background-light';
   const merchBannerEligible = !isTicketAccessPage && !isEventDocumentationPage;
   const merchConfig = getPublicMerchConfig(settings);
   const merchSignature = merchConfig ? getMerchBannerSignature(merchConfig) : '';
@@ -116,7 +119,7 @@ export function AppShell({ router, settings, children }: AppShellProps) {
   }, [router.path]);
 
   return (
-    <div ref={shellRef} className={`flex min-h-screen flex-col ${isTicketAccessPage ? 'bg-slate-200' : isEventDocumentationPage ? 'bg-[#120304]' : isPublicNavyPage ? 'bg-[#241416]' : 'bg-slate-50'}`}>
+    <div ref={shellRef} className={`public-page-background ${publicBackgroundClass} flex min-h-screen flex-col ${isTicketAccessPage ? 'bg-slate-200' : isEventDocumentationPage ? 'bg-[#120304]' : isPublicNavyPage ? 'bg-[#1a0e10]' : 'bg-slate-50'}`}>
       {!isTicketAccessPage && !isEventDocumentationPage && <DesktopNavbar router={router} settings={settings} />}
       {showMerchBanner && merchConfig && (
         <div className="pointer-events-none fixed inset-x-0 top-16 z-[35] md:top-[4.5rem]">

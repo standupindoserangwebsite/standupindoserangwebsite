@@ -268,6 +268,45 @@
   }
 }
 
+.public-page-background {
+  background-attachment: fixed;
+  background-position: center center;
+  background-repeat: no-repeat;
+  background-size: 100vw 100vh;
+}
+
+.public-page-background-dark {
+  background-image:
+    linear-gradient(146deg, transparent 12%, rgba(107, 31, 42, 0.1) 25%, rgba(107, 31, 42, 0.48) 40%, rgba(107, 31, 42, 0.3) 53%, rgba(107, 31, 42, 0.04) 65%, transparent 78%),
+    radial-gradient(ellipse 74% 44% at 105% 8%, rgba(214, 40, 40, 0.14) 0%, rgba(214, 40, 40, 0.07) 42%, transparent 84%),
+    radial-gradient(ellipse 150% 110% at 78% 54%, rgba(143, 38, 48, 0.5) 0%, rgba(107, 31, 42, 0.28) 44%, transparent 86%),
+    radial-gradient(ellipse 92% 58% at -7% 104%, rgba(107, 31, 42, 0.34) 0%, rgba(143, 38, 48, 0.16) 42%, transparent 84%);
+}
+
+.public-page-background-light {
+  background-image:
+    radial-gradient(ellipse 180% 150% at 100% 12%, rgba(214, 40, 40, 0.14) 0%, rgba(214, 40, 40, 0.08) 30%, transparent 84%),
+    radial-gradient(ellipse 170% 145% at 0% 100%, rgba(107, 31, 42, 0.15) 0%, rgba(107, 31, 42, 0.07) 36%, transparent 84%),
+    radial-gradient(ellipse 140% 130% at 100% 56%, rgba(214, 40, 40, 0.04) 0%, transparent 84%);
+}
+
+@media (min-width: 768px) {
+  .public-page-background-dark {
+    background-image:
+      linear-gradient(146deg, transparent 12%, rgba(107, 31, 42, 0.08) 25%, rgba(107, 31, 42, 0.42) 40%, rgba(107, 31, 42, 0.26) 53%, rgba(107, 31, 42, 0.035) 65%, transparent 78%),
+      radial-gradient(ellipse 70% 50% at 103% 4%, rgba(214, 40, 40, 0.12) 0%, rgba(214, 40, 40, 0.06) 42%, transparent 84%),
+      radial-gradient(ellipse 132% 110% at 78% 52%, rgba(143, 38, 48, 0.46) 0%, rgba(107, 31, 42, 0.26) 46%, transparent 86%),
+      radial-gradient(ellipse 82% 62% at -5% 104%, rgba(107, 31, 42, 0.36) 0%, rgba(143, 38, 48, 0.18) 42%, transparent 84%);
+  }
+
+  .public-page-background-light {
+    background-image:
+      radial-gradient(ellipse 125% 130% at 100% 4%, rgba(214, 40, 40, 0.16) 0%, rgba(214, 40, 40, 0.085) 32%, transparent 85%),
+      radial-gradient(ellipse 120% 125% at 0% 100%, rgba(107, 31, 42, 0.17) 0%, rgba(107, 31, 42, 0.075) 38%, transparent 86%),
+      radial-gradient(ellipse 110% 120% at 100% 56%, rgba(214, 40, 40, 0.045) 0%, transparent 86%);
+  }
+}
+
 .home-empty-section {
   overflow: hidden;
   border: 1px solid rgb(240, 226, 227);

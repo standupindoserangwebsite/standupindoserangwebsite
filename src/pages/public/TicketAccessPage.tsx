@@ -316,11 +316,7 @@ export function TicketAccessPage({ router }: { router: Router }) {
         </div>
       </header>}
       <div className={`container-app ${session ? 'bg-slate-200 py-5 pb-safe-nav sm:pt-7 md:pb-7' : 'min-h-screen w-full max-w-none px-0 py-0'}`}>
-        {!session ? <div className="relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#4b060d] px-4 py-8 sm:px-6 sm:py-12">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_45%,#0c3a6b_0%,#082c53_48%,#041a35_100%)]" />
-          <div aria-hidden="true" className="pointer-events-none absolute -left-[12%] -top-[8%] h-[44%] w-[56%] -skew-x-[38deg] bg-gradient-to-br from-blue-400/20 via-blue-500/10 to-transparent" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-[18%] -right-[14%] h-[45%] w-[62%] -skew-x-[38deg] bg-gradient-to-tl from-blue-600/40 via-blue-500/15 to-transparent" />
-          <div aria-hidden="true" className="pointer-events-none absolute -bottom-[23%] -right-[20%] h-[34%] w-[68%] -skew-x-[38deg] border-t border-blue-400/15 bg-blue-500/10" />
+        {!session ? <div className="public-page-background public-page-background-dark relative isolate flex min-h-screen w-full flex-col items-center justify-center overflow-hidden bg-[#4b060d] px-4 py-8 sm:px-6 sm:py-12">
           <div className="relative z-10 flex w-full flex-col items-center">
             <span className="ticket-access-logo mb-6 h-[4.5rem] w-[4.5rem] rounded-xl shadow-[0_0_28px_rgba(250,96,111,0.4)] sm:mb-7">
               <img src={settings.logo_url ?? '/assets/images/Standupindo%20Serang%20Logo.png'} alt={settings.site_name} className="relative z-0 h-full w-full rounded-xl bg-white p-1 object-contain shadow-lg" />

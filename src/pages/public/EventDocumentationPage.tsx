@@ -180,7 +180,7 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
 
   if (loading) {
     return (
-      <div aria-busy="true" aria-label="Memuat dokumentasi event" className="animate-fade-in bg-slate-950 text-white">
+      <div aria-busy="true" aria-label="Memuat dokumentasi event" className="public-page-background public-page-background-dark animate-fade-in bg-slate-950 text-white">
         <div className="relative flex min-h-[min(780px,88svh)] flex-col justify-end overflow-hidden bg-slate-900 px-4 pb-10 pt-20 sm:px-8 sm:pb-14">
           <div className="pointer-events-none absolute inset-0 animate-pulse bg-gradient-to-br from-blue-950/50 via-slate-900 to-slate-950 motion-reduce:animate-none" />
           <div className="relative mx-auto w-full max-w-7xl">
@@ -212,7 +212,7 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
 
   if (loadError) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-slate-950 px-4 text-white">
+      <div className="public-page-background public-page-background-dark flex min-h-[70vh] items-center justify-center bg-slate-950 px-4 text-white">
         <div className="w-full max-w-lg rounded-2xl border border-white/10 bg-white/[0.04] p-6 text-center">
           <h1 className="text-xl font-extrabold">Dokumentasi belum dapat dimuat</h1>
           <p className="mt-2 text-sm text-slate-300">Periksa koneksi internet, lalu coba lagi.</p>
@@ -231,7 +231,7 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
 
   if (!event) {
     return (
-      <div className="flex min-h-[70vh] items-center justify-center bg-slate-950 px-4 text-white">
+      <div className="public-page-background public-page-background-dark flex min-h-[70vh] items-center justify-center bg-slate-950 px-4 text-white">
         <div className="max-w-md text-center">
           <Images className="mx-auto h-9 w-9 text-slate-500" />
           <h1 className="mt-3 text-xl font-extrabold">Event tidak ditemukan</h1>
@@ -255,7 +255,7 @@ export function EventDocumentationPage({ router, slug, settings }: EventDocument
     ? availablePhotos[(lightboxPhotoIndex + 1) % availablePhotos.length]
     : undefined;
   return (
-    <div className="min-h-screen overflow-hidden bg-[#120304] text-white">
+    <div className="public-page-background public-page-background-dark min-h-screen overflow-hidden bg-[#120304] text-white">
       <section className="relative isolate flex min-h-[min(780px,88svh)] flex-col justify-between overflow-hidden border-b border-white/10">
         {heroImage && (
           <div className="absolute inset-0 z-0 overflow-hidden bg-[#120304]">

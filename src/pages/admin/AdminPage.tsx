@@ -5331,7 +5331,8 @@ function AdminFormModal({ kind, editing, komika, venueHistory, eventVenueHistory
     let eventRecordSaved = false;
     try {
       if (kind === 'komika') {
-        const payload = { ...base, photo: base.photo?.trim() || null, photo_card: base.photo_card?.trim() || null, instagram_url: instagramProfileUrl(base.instagram_url), tiktok_url: tiktokProfileUrl(base.tiktok_url), slug: isEdit ? base.slug : slugify(base.stage_name), specialties: (base.specialties || '').split(',').map((s) => s.trim()).filter(Boolean), featured_order: base.featured_order ? Number(base.featured_order) : null, published: base.published !== 'false' };
+        const payload: Record<string, unknown> = { ...base, photo: base.photo?.trim() || null, photo_card: base.photo_card?.trim() || null, instagram_url: instagramProfileUrl(base.instagram_url), tiktok_url: tiktokProfileUrl(base.tiktok_url), slug: isEdit ? base.slug : slugify(base.stage_name), specialties: (base.specialties || '').split(',').map((s) => s.trim()).filter(Boolean), featured_order: base.featured_order ? Number(base.featured_order) : null, published: base.published !== 'false' };
+        delete payload.user_id;
         const result = editing ? await supabase.from('komika').update(payload).eq('id', editing.id) : await supabase.from('komika').insert(payload);
         if (result.error) throw result.error;
       } else if (kind === 'partner') {

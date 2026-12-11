@@ -1,4 +1,4 @@
-import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { cloneElement, isValidElement, useEffect, useMemo, useRef, useState, type ReactElement, type ReactNode } from 'react';
 import { Mic, CalendarDays, ArrowRight, Sparkles, Handshake, Drama } from 'lucide-react';
 import { useRestoreScrollPosition, type Router } from '@/lib/router';
 import type { OpenMic, EventItem, Komika, EventTicket, PublicPartnerLogo } from '@/lib/types';
@@ -26,44 +26,121 @@ type NumberedOpenMic = Pick<OpenMic, 'id' | 'date' | 'created_at' | 'status' | '
 type HomeEvent = Pick<EventItem, 'id' | 'title' | 'slug' | 'poster' | 'date' | 'time' | 'venue' | 'location' | 'maps_url' | 'description' | 'status' | 'ticket_sales_mode'>;
 type HomeKomika = Pick<Komika, 'id' | 'stage_name' | 'slug' | 'photo' | 'photo_card' | 'instagram_url' | 'tiktok_url' | 'youtube_url' | 'specialties'>;
 type HomePartner = PublicPartnerLogo;
+type CarouselChildProps = { className?: string; 'data-carousel-highlight'?: string; 'aria-hidden'?: boolean; tabIndex?: number };
 
-function AutoSlideRow({ children, className, intervalMs = 5000, highlightActive = false, highlightTone = 'blue', lightLeakSlot, activeLightLeakSlot }: { children: ReactNode[]; className: string; intervalMs?: number; highlightActive?: boolean; highlightTone?: 'blue' | 'amber'; lightLeakSlot?: 'open-mic' | 'event' | 'komika'; activeLightLeakSlot?: 'open-mic' | 'event' | 'komika' | 'event-cta' | null }) {
+function HomeSectionHeader({ eyebrow, title, subtitle, icon, iconLabel, onViewAll }: { eyebrow: string; title: string; subtitle: string; icon: ReactNode; iconLabel: string; onViewAll: () => void }) {
+  return (
+    <div className="home-section-header flex min-h-[5.5rem] items-center justify-between gap-3 sm:min-h-[6rem] sm:gap-4">
+      <div className="min-w-0 flex-1">
+        <p className="mb-1.5 flex items-center gap-2 text-[9px] font-extrabold uppercase tracking-[0.18em] text-red-200 sm:text-[10px]">
+          {eyebrow}
+          <span className="h-[3px] w-5 rounded-full bg-[#ff737b]" aria-hidden="true" />
+        </p>
+        <h2 className="text-[clamp(1.25rem,6.2vw,1.85rem)] font-black leading-[1.08] tracking-[-0.04em] text-white sm:text-3xl">
+          {title}<span className="text-[#ff737b]" aria-hidden="true">.</span>
+        </h2>
+        <p className="mt-1 text-xs font-medium leading-snug text-white/80 sm:mt-1.5 sm:text-sm">{subtitle}</p>
+      </div>
+      <div className="flex shrink-0 items-center gap-2 sm:gap-3">
+        <button
+          type="button"
+          onClick={onViewAll}
+          aria-label={iconLabel}
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#D62828] text-white shadow-[0_8px_18px_rgba(214,40,40,0.2)] transition hover:bg-[#b91c1c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#D62828] focus-visible:ring-offset-2 sm:h-12 sm:w-12"
+        >
+          {icon}
+        </button>
+        <button
+          type="button"
+          onClick={onViewAll}
+          className="hidden min-h-10 items-center gap-1 rounded-lg px-2 text-sm font-bold text-white/90 transition hover:gap-2 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white sm:inline-flex"
+        >
+          Lihat semua <ArrowRight className="h-4 w-4" aria-hidden="true" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+function AutoSlideRow({ children, className, intervalMs = 5000, highlightActive = false, highlightTone = 'blue', lightLeakSlot, activeLightLeakSlot, loopForward = false }: { children: ReactNode[]; className: string; intervalMs?: number; highlightActive?: boolean; highlightTone?: 'blue' | 'amber'; lightLeakSlot?: 'open-mic' | 'event' | 'komika'; activeLightLeakSlot?: 'open-mic' | 'event' | 'komika' | 'event-cta' | null; loopForward?: boolean }) {
   const rowRef = useRef<HTMLDivElement>(null);
   const activeIndexRef = useRef(0);
-  const [paused, setPaused] = useState(false);
+  const pausedRef = useRef(false);
   const [activeIndex, setActiveIndex] = useState(0);
+  const wrapResetHandlerRef = useRef<(() => void) | null>(null);
+  const wrapResetTimerRef = useRef<number | null>(null);
+  const hasLoopClone = loopForward && isValidElement(children[0]);
 
   useEffect(() => {
     activeIndexRef.current = 0;
     setActiveIndex(0);
+    if (wrapResetTimerRef.current !== null) window.clearTimeout(wrapResetTimerRef.current);
+    wrapResetTimerRef.current = null;
+    wrapResetHandlerRef.current = null;
   }, [children.length]);
 
   useEffect(() => {
+    if (!hasLoopClone) return;
+    const clone = rowRef.current?.children[children.length] as HTMLElement | undefined;
+    if (clone) clone.inert = true;
+  }, [children.length, hasLoopClone]);
+
+  useEffect(() => {
     const row = rowRef.current;
-    if (!row || children.length < 2 || window.matchMedia('(min-width: 1024px)').matches || paused) return;
+    if (!row || children.length < 2 || window.matchMedia('(min-width: 1024px)').matches) return;
     const timer = window.setInterval(() => {
+      if (pausedRef.current) return;
+      const wrapping = hasLoopClone && activeIndexRef.current === children.length - 1;
       const nextIndex = (activeIndexRef.current + 1) % children.length;
       activeIndexRef.current = nextIndex;
-      const nextItem = row.children[nextIndex] as HTMLElement | undefined;
+      const targetIndex = wrapping ? children.length : nextIndex;
+      const nextItem = row.children[targetIndex] as HTMLElement | undefined;
       if (!nextItem) return;
-      if (highlightActive) setActiveIndex(nextIndex);
+      if (highlightActive) setActiveIndex(targetIndex);
       const rowStyle = window.getComputedStyle(row);
       const scrollPaddingLeft = Number.parseFloat(rowStyle.scrollPaddingLeft);
       const paddingLeft = Number.parseFloat(rowStyle.paddingLeft);
       const scrollInset = Number.isNaN(scrollPaddingLeft) ? (Number.isNaN(paddingLeft) ? 0 : paddingLeft) : scrollPaddingLeft;
       const itemOffset = nextItem.getBoundingClientRect().left - row.getBoundingClientRect().left;
       row.scrollTo({ left: row.scrollLeft + itemOffset - scrollInset, behavior: 'smooth' });
+
+      if (wrapping) {
+        const resetToFirstItem = () => {
+          row.removeEventListener('scrollend', resetToFirstItem);
+          if (wrapResetHandlerRef.current !== resetToFirstItem) return;
+          if (wrapResetTimerRef.current !== null) window.clearTimeout(wrapResetTimerRef.current);
+          wrapResetHandlerRef.current = null;
+          wrapResetTimerRef.current = null;
+          row.scrollLeft = 0;
+          if (highlightActive) setActiveIndex(0);
+        };
+        wrapResetHandlerRef.current = resetToFirstItem;
+        row.addEventListener('scrollend', resetToFirstItem, { once: true });
+        wrapResetTimerRef.current = window.setTimeout(resetToFirstItem, 1000);
+      }
     }, intervalMs);
-    return () => window.clearInterval(timer);
-  }, [children.length, highlightActive, intervalMs, paused]);
+    return () => {
+      window.clearInterval(timer);
+      if (wrapResetHandlerRef.current) row.removeEventListener('scrollend', wrapResetHandlerRef.current);
+      if (wrapResetTimerRef.current !== null) window.clearTimeout(wrapResetTimerRef.current);
+      wrapResetHandlerRef.current = null;
+      wrapResetTimerRef.current = null;
+    };
+  }, [children.length, hasLoopClone, highlightActive, intervalMs]);
+
+  const loopChildren = hasLoopClone && isValidElement(children[0])
+    ? [...children, cloneElement(children[0] as ReactElement<CarouselChildProps>, { key: 'auto-slide-loop-clone', 'aria-hidden': true, tabIndex: -1 })]
+    : children;
 
   return (
-    <div ref={rowRef} data-light-leak-active={lightLeakSlot && lightLeakSlot === activeLightLeakSlot ? 'true' : undefined} onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onTouchStart={() => setPaused(true)} onTouchEnd={() => setPaused(false)} className={className}>
-      {children.map((child, index) => {
+    <div ref={rowRef} data-light-leak-active={lightLeakSlot && lightLeakSlot === activeLightLeakSlot ? 'true' : undefined} onMouseEnter={() => { pausedRef.current = true; }} onMouseLeave={() => { pausedRef.current = false; }} onTouchStart={() => { pausedRef.current = true; }} onTouchEnd={() => { pausedRef.current = false; }} className={className}>
+      {loopChildren.map((child, index) => {
         if (!isValidElement(child)) return child;
+        const carouselChild = child as ReactElement<CarouselChildProps>;
+        const isLoopClone = hasLoopClone && index === children.length;
         const activeHighlight = highlightActive && index === activeIndex;
-        return cloneElement(child as React.ReactElement<{ className?: string; 'data-carousel-highlight'?: string }>, {
-          className: `${child.props.className ?? ''} ${activeHighlight ? 'relative z-10' : ''}`,
+        return cloneElement(carouselChild, {
+          className: `${carouselChild.props.className ?? ''} ${isLoopClone ? 'lg:hidden' : ''} ${activeHighlight ? 'relative z-10' : ''}`,
           'data-carousel-highlight': activeHighlight ? highlightTone : undefined,
         });
       })}
@@ -175,7 +252,7 @@ export function HomePage({ router }: Props) {
         }
       });
 
-      const randomKomika = shuffleItems(komikaList).slice(0, 15);
+      const randomKomika = shuffleItems(komikaList);
 
       const groupedPartners: Record<'sponsor' | 'support' | 'media_partner', HomePartner[]> = { sponsor: [], support: [], media_partner: [] };
       if (partnerError) {
@@ -279,13 +356,17 @@ export function HomePage({ router }: Props) {
 
         {/* EVENT MENDATANG */}
         <section data-home-reveal className={`home-reveal ${!loading && events.length === 0 ? 'home-empty-section' : ''}`}>
-          <div className={`home-section-header flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4 ${!loading && events.length === 0 ? 'home-empty-section-header' : ''}`}>
-            <div className={`min-w-0 flex-1 ${events.length === 0 && !loading ? 'home-empty-section-title' : 'border-l-4 border-l-amber-600 pl-3 sm:pl-4'}`}><SectionHeader title="Event Mendatang" subtitle="Malam penuh tawa bersama komika terbaik." align={!loading && events.length === 0 ? 'center' : 'left'} /></div>
-            <button type="button" onClick={() => router.navigate('/event')} aria-label="Lihat semua Event" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-amber-700 sm:mr-2"><CalendarDays aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
-            <button onClick={() => router.navigate('/event')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 hover:gap-2 transition-all sm:inline-flex">
-              Lihat semua <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          {!loading && events.length === 0 ? (
+            <div className="home-section-header home-empty-section-header flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
+              <div className="home-empty-section-title min-w-0 flex-1"><SectionHeader title="Event Mendatang" subtitle="Malam penuh tawa bersama komika terbaik." align="center" /></div>
+              <button type="button" onClick={() => router.navigate('/event')} aria-label="Lihat semua Event" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-amber-700 sm:mr-2"><CalendarDays aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
+              <button type="button" onClick={() => router.navigate('/event')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 transition-all hover:gap-2 sm:inline-flex">
+                Lihat semua <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <HomeSectionHeader eyebrow="Upcoming Events" title="Event Mendatang" subtitle="Malam penuh tawa bersama komika terbaik." icon={<CalendarDays aria-hidden="true" className="h-6 w-6 sm:h-7 sm:w-7" />} iconLabel="Lihat semua Event" onViewAll={() => router.navigate('/event')} />
+          )}
           <div className={`home-section-content ${!loading && events.length === 0 ? '' : 'mt-6'}`}>
             {loading ? (
               <div className={`-mx-4 flex gap-4 overflow-x-auto pl-4 ${carouselEndPadding(5)} pt-4 pb-8 snap-x snap-mandatory scroll-px-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0 lg:scroll-p-0`}>
@@ -317,13 +398,17 @@ export function HomePage({ router }: Props) {
 
         {/* OPEN MIC TERDEKAT */}
         <section data-home-reveal className={`home-reveal ${!loading && mics.length === 0 ? 'home-empty-section' : ''}`}>
-          <div className={`home-section-header flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4 ${!loading && mics.length === 0 ? 'home-empty-section-header' : ''}`}>
-            <div className={`min-w-0 flex-1 ${mics.length === 0 && !loading ? 'home-empty-section-title' : 'border-l-4 border-l-blue-700 pl-3 sm:pl-4'}`}><SectionHeader title="Open Mic Terdekat" subtitle="Panggung terbuka untuk kamu tampil." align={!loading && mics.length === 0 ? 'center' : 'left'} /></div>
-            <button type="button" onClick={() => router.navigate('/open-mic')} aria-label="Lihat semua Open Mic" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-blue-700 sm:mr-2"><Mic aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
-            <button onClick={() => router.navigate('/open-mic')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 hover:gap-2 transition-all sm:inline-flex">
-              Lihat semua <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          {!loading && mics.length === 0 ? (
+            <div className="home-section-header home-empty-section-header flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
+              <div className="home-empty-section-title min-w-0 flex-1"><SectionHeader title="Open Mic Terdekat" subtitle="Panggung terbuka untuk kamu tampil." align="center" /></div>
+              <button type="button" onClick={() => router.navigate('/open-mic')} aria-label="Lihat semua Open Mic" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-blue-700 sm:mr-2"><Mic aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
+              <button type="button" onClick={() => router.navigate('/open-mic')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 transition-all hover:gap-2 sm:inline-flex">
+                Lihat semua <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <HomeSectionHeader eyebrow="Open Mic" title="Open Mic Terdekat" subtitle="Panggung terbuka untuk kamu tampil." icon={<Mic aria-hidden="true" className="h-6 w-6 sm:h-7 sm:w-7" />} iconLabel="Lihat semua Open Mic" onViewAll={() => router.navigate('/open-mic')} />
+          )}
           <div className={`home-section-content ${!loading && mics.length === 0 ? '' : 'mt-6'}`}>
             {loading ? (
               <div className={`-mx-4 flex gap-4 overflow-x-auto pl-4 ${carouselEndPadding(5)} pt-4 pb-8 snap-x snap-mandatory scroll-px-4 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:p-0 lg:scroll-p-0`}>
@@ -359,13 +444,17 @@ export function HomePage({ router }: Props) {
 
         {/* KOMIKA */}
         <section data-home-reveal className="home-reveal">
-          <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
-            <div className="min-w-0 flex-1 border-l-4 border-l-blue-500 pl-3 sm:pl-4"><SectionHeader title="Komika" subtitle="Kenali talent Standupindo Serang." /></div>
-            <button type="button" onClick={() => router.navigate('/komika')} aria-label="Lihat semua Komika" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-blue-600 sm:mr-2"><Drama aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
-            <button onClick={() => router.navigate('/komika')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 hover:gap-2 transition-all sm:inline-flex">
-              Lihat semua <ArrowRight className="h-4 w-4" />
-            </button>
-          </div>
+          {!loading && komika.length === 0 ? (
+            <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-200 bg-white p-3 shadow-sm sm:gap-4 sm:p-4">
+              <div className="min-w-0 flex-1 border-l-4 border-l-blue-500 pl-3 sm:pl-4"><SectionHeader title="Komika" subtitle="Kenali talent Standupindo Serang." /></div>
+              <button type="button" onClick={() => router.navigate('/komika')} aria-label="Lihat semua Komika" className="mr-1 flex min-h-11 min-w-11 shrink-0 items-center justify-center text-blue-600 sm:mr-2"><Drama aria-hidden="true" className="h-8 w-8 sm:h-9 sm:w-9" /></button>
+              <button type="button" onClick={() => router.navigate('/komika')} className="hidden items-center gap-1 text-sm font-semibold text-blue-700 transition-all hover:gap-2 sm:inline-flex">
+                Lihat semua <ArrowRight className="h-4 w-4" />
+              </button>
+            </div>
+          ) : (
+            <HomeSectionHeader eyebrow="Meet the Talents" title="Komika" subtitle="Kenali talent Standupindo Serang." icon={<Drama aria-hidden="true" className="h-6 w-6 sm:h-7 sm:w-7" />} iconLabel="Lihat semua Komika" onViewAll={() => router.navigate('/komika')} />
+          )}
           <div className="mt-6">
             {loading ? (
               <div className="flex gap-4 overflow-x-auto pb-2 snap-x snap-mandatory lg:grid lg:grid-cols-4 lg:overflow-visible lg:pb-0">
@@ -377,7 +466,7 @@ export function HomePage({ router }: Props) {
             ) : komika.length === 0 ? (
               <EmptyState title="Belum ada komika." />
             ) : (
-              <AutoSlideRow intervalMs={2500} highlightActive lightLeakSlot="komika" activeLightLeakSlot={activeLightLeakSlot} className="home-stagger -mx-3 flex gap-4 overflow-x-auto px-3 pt-3 pb-6 snap-x snap-mandatory scroll-px-3 lg:mx-0 lg:grid lg:grid-cols-4 lg:gap-5 lg:overflow-visible lg:p-0 lg:scroll-p-0">
+              <AutoSlideRow intervalMs={2500} highlightActive lightLeakSlot="komika" activeLightLeakSlot={activeLightLeakSlot} loopForward className="home-stagger -mx-3 flex gap-4 overflow-x-auto px-3 pt-3 pb-6 snap-x snap-mandatory scroll-px-3 lg:mx-0 lg:grid lg:grid-cols-4 lg:overflow-visible lg:p-0 lg:scroll-p-0">
                 {komika.map((k) => (
                   <div key={k.id} className="h-fit min-w-[160px] max-w-[160px] shrink-0 self-start snap-start sm:min-w-[180px] lg:min-w-0 lg:max-w-none">
                     <KomikaCard komika={k} router={router} />

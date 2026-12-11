@@ -67,6 +67,16 @@ export function formatCcsDate(date: string): string {
   }).format(new Date(`${date}T12:00:00+07:00`));
 }
 
+export function formatCcsDateWithWeekday(date: string): string {
+  return new Intl.DateTimeFormat('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric',
+  }).format(new Date(`${date}T12:00:00+07:00`));
+}
+
 export function getCcsRecurrenceLabel(schedule: Pick<CcsSchedule, 'date_override' | 'event_date'>): string {
   const weekday = schedule.date_override
     ? new Date(`${schedule.event_date}T12:00:00Z`).getUTCDay()

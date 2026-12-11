@@ -1,14 +1,15 @@
 import { useEffect, useState } from 'react';
-import { ArrowRight, CalendarDays, Clock3, ExternalLink, Info, MapPin } from 'lucide-react';
+import { ArrowRight, CalendarDays, Clock3, ExternalLink, Info, MapPin, Send } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 import { useSiteSettings } from '@/lib/useSiteSettings';
-import { formatCcsDate, formatCcsTime, getCcsMapsUrl, getCcsOccurrenceDate, getCcsRecurrenceLabel, isUpcomingCcsSchedule } from '@/lib/ccs';
+import { formatCcsDate, formatCcsDateWithWeekday, formatCcsTime, getCcsMapsUrl, getCcsOccurrenceDate, getCcsRecurrenceLabel, isUpcomingCcsSchedule } from '@/lib/ccs';
 import type { CcsSchedule } from '@/lib/types';
 import { Modal } from '@/components/ui/Modal';
 
 export function CcsScheduleHighlights({ compact = false }: { compact?: boolean }) {
   const { settings } = useSiteSettings();
   const [schedules, setSchedules] = useState<CcsSchedule[]>([]);
+  const [posterShareFiles, setPosterShareFiles] = useState<Record<string, File>>({});
   const [loaded, setLoaded] = useState(false);
   const [mapsSchedule, setMapsSchedule] = useState<CcsSchedule | null>(null);
   const [showCcsInfo, setShowCcsInfo] = useState(false);
@@ -37,6 +38,41 @@ export function CcsScheduleHighlights({ compact = false }: { compact?: boolean }
     };
   }, []);
 
+  useEffect(() => {
+    let active = true;
+    const posterSchedules = schedules.filter(
+      (schedule): schedule is CcsSchedule & { poster_url: string } => Boolean(schedule.poster_url),
+    );
+
+    if (posterSchedules.length === 0) {
+      setPosterShareFiles({});
+      return () => {
+        active = false;
+      };
+    }
+
+    void Promise.all(posterSchedules.map(async (schedule) => {
+      try {
+        const response = await fetch(schedule.poster_url);
+        if (!response.ok) throw new Error(`Poster request failed with status ${response.status}`);
+        const blob = await response.blob();
+        if (!blob.type.startsWith('image/')) throw new Error('Poster response is not an image');
+        const extension = blob.type.split('/')[1]?.split('+')[0] || 'jpg';
+        return [schedule.id, new File([blob], `serang-sharing-poster.${extension}`, { type: blob.type })] as const;
+      } catch (error) {
+        console.error(`Poster ${schedule.title} gagal disiapkan untuk dibagikan.`, error);
+        return null;
+      }
+    })).then((entries) => {
+      if (!active) return;
+      setPosterShareFiles(Object.fromEntries(entries.filter((entry) => entry !== null)));
+    });
+
+    return () => {
+      active = false;
+    };
+  }, [schedules]);
+
   if (!loaded || schedules.length === 0) return null;
 
   return (
@@ -53,6 +89,25 @@ export function CcsScheduleHighlights({ compact = false }: { compact?: boolean }
         {schedules.map((schedule) => {
           const mapsUrl = getCcsMapsUrl(schedule);
           const time = formatCcsTime(schedule.start_time);
+          const occurrenceDate = getCcsOccurrenceDate(schedule);
+          const pageUrl = new URL('/', window.location.origin).toString();
+          const shareText = [
+            `*${schedule.title}*`,
+            `*by ${settings.site_name}*`,
+            '',
+            `📅 ${formatCcsDateWithWeekday(occurrenceDate)}`,
+            time ? `⏰ ${time} – Selesai` : null,
+            schedule.venue?.trim() ? `📍 ${schedule.venue.trim()}` : null,
+            mapsUrl ? `🗺️ Google Maps\n${mapsUrl}` : null,
+            '',
+            `*${getCcsRecurrenceLabel(schedule)}*`,
+            '',
+            'Ruang untuk bedah materi, brainstorming ide, berbagi pengalaman, dan uji materi stand-up comedy bersama.',
+            '',
+            pageUrl,
+          ].filter((line): line is string => line !== null).join('\n');
+          const shareTextWithPoster = schedule.poster_url ? `${shareText}\n\nPoster: ${schedule.poster_url}` : shareText;
+          const whatsappShareUrl = `https://wa.me/?text=${encodeURIComponent(shareTextWithPoster)}`;
           if (compact) {
             return (
               <button key={schedule.id} type="button" onClick={() => setMapsSchedule(schedule)} aria-label={`Lihat lokasi ${schedule.title} di Maps`} className="grid min-h-[84px] w-full grid-cols-[88px_minmax(0,1fr)_16px] items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 p-1.5 text-left transition hover:border-blue-200 hover:bg-blue-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500">
@@ -84,7 +139,38 @@ export function CcsScheduleHighlights({ compact = false }: { compact?: boolean }
                   <p className="max-w-full truncate text-[9px] font-extrabold uppercase tracking-[0.16em] text-blue-200 sm:text-[10px]">{settings.site_name}</p>
                   <h2 className="mt-0.5 break-words text-xs font-black leading-snug sm:text-sm lg:text-2xl lg:tracking-normal">SERANG SHARING</h2>
                 </div>
-                <span className="shrink-0 rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white sm:px-3 sm:text-[10px] lg:absolute lg:right-6">SERANG</span>
+                <div className="flex shrink-0 items-center gap-2 lg:absolute lg:right-6">
+                  <span className="rounded-full border border-white/25 bg-white/15 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-[0.14em] text-white sm:px-3 sm:text-[10px]">SERANG</span>
+                  <a
+                    href={whatsappShareUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    onClick={(event) => {
+                      if (typeof navigator.share !== 'function') return;
+                      event.preventDefault();
+                      const posterFile = posterShareFiles[schedule.id];
+                      const canSharePoster = Boolean(
+                        posterFile
+                        && typeof navigator.canShare === 'function'
+                        && navigator.canShare({ files: [posterFile] }),
+                      );
+                      const shareData: ShareData = {
+                        title: `${schedule.title} — ${settings.site_name}`,
+                        text: canSharePoster ? shareText : shareTextWithPoster,
+                      };
+                      if (canSharePoster && posterFile) shareData.files = [posterFile];
+                      void navigator.share(shareData).catch((error: unknown) => {
+                        if (error instanceof DOMException && error.name === 'AbortError') return;
+                        console.error('Gagal membagikan jadwal Serang Sharing.', error);
+                      });
+                    }}
+                    aria-label={`Bagikan ${schedule.title}`}
+                    title={`Bagikan ${schedule.title}`}
+                    className="flex h-11 w-11 shrink-0 items-center justify-center text-white transition hover:scale-105 hover:text-blue-100 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white active:scale-95"
+                  >
+                    <Send aria-hidden="true" className="h-4 w-4" />
+                  </a>
+                </div>
               </div>
               <div className={schedule.poster_url ? 'lg:grid lg:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)]' : ''}>
               {schedule.poster_url && (

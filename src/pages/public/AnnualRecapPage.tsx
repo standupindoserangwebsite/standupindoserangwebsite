@@ -79,7 +79,7 @@ export function AnnualRecapPage({ router, year }: { router: Router; year: string
 
   if (loading) {
     return (
-      <div className="relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#35070c] px-6 text-white" role="status" aria-live="polite">
+      <div className="public-page-background public-page-background-dark relative flex min-h-dvh items-center justify-center overflow-hidden bg-[#35070c] px-6 text-white" role="status" aria-live="polite">
         <img src={LOADING_RECAP_PHOTO} alt="" aria-hidden="true" className="absolute inset-0 h-full w-full object-cover" />
         <div className="absolute inset-0 bg-gradient-to-b from-[#260407]/65 via-[#260407]/45 to-[#260407]/75" aria-hidden="true" />
         <div className="absolute inset-x-0 top-[7%] z-10 flex flex-col items-center px-6 text-center drop-shadow-[0_2px_8px_rgba(0,0,0,0.9)]">
@@ -94,7 +94,7 @@ export function AnnualRecapPage({ router, year }: { router: Router; year: string
 
   if (loadError || !record || !stats) {
     return (
-      <div className="min-h-screen bg-slate-950 px-4 py-10 text-white">
+      <div className="public-page-background public-page-background-dark min-h-screen bg-slate-950 px-4 py-10 text-white">
         <div className="mx-auto max-w-md pt-20">
           <EmptyState
             title={loadError ? 'Annual Recap gagal dimuat' : 'Recap tidak tersedia'}

@@ -4,8 +4,8 @@ import { getFunctionErrorMessage } from '@/lib/function-errors';
 import { supabase } from '@/lib/supabase';
 
 type PushState = 'loading' | 'unsupported' | 'not-installed' | 'permission-denied' | 'not-enabled' | 'enabled';
-type PushSubscriptionResponse = { public_key?: string; error?: string };
-type PushMessage = { text: string };
+type PushSubscriptionResponse = { public_key?: string; success?: boolean; sent?: number; error?: string };
+type PushMessage = { text: string; tone: 'success' | 'error' };
 const DEVICE_TOKEN_KEY = 'standupindo-push-device-token';
 
 type PushAppIdentity = 'public' | 'admin' | 'member';
@@ -61,7 +61,7 @@ function isStandalone(): boolean {
 function getUnsupportedReason(): string | null {
   if (!window.isSecureContext) return 'Notifikasi hanya dapat diaktifkan melalui koneksi HTTPS.';
   if (!('serviceWorker' in navigator) || !('PushManager' in window) || !('Notification' in window)) {
-    return 'Browser ini belum mendukung Web Push. Coba gunakan Safari terbaru di iPhone/iPad atau Chrome di Android.';
+    return 'Browser ini belum mendukung Web Push.';
   }
   return null;
 }
@@ -92,6 +92,7 @@ export function PushNotificationSettings() {
   const [status, setStatus] = useState<PushState>('loading');
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<PushMessage | null>(null);
+  const [testFailed, setTestFailed] = useState(false);
 
   const refreshStatus = useCallback(async () => {
     const unsupportedReason = getUnsupportedReason();
@@ -143,7 +144,7 @@ export function PushNotificationSettings() {
     return () => document.removeEventListener('visibilitychange', onVisible);
   }, [refreshStatus]);
 
-  async function invokePushAction(action: 'public_key' | 'upsert' | 'delete', payload: Record<string, unknown> = {}) {
+  async function invokePushAction(action: 'public_key' | 'upsert' | 'delete' | 'test', payload: Record<string, unknown> = {}) {
     const guestToken = getDeviceToken();
     const { data, error } = await supabase.functions.invoke<PushSubscriptionResponse>('manage-push-subscription', {
       body: { action, app_identity: getPushAppIdentity(), guest_token: guestToken, ...payload },
@@ -156,6 +157,8 @@ export function PushNotificationSettings() {
   async function enableNotifications() {
     setBusy(true);
     setMessage(null);
+    setTestFailed(false);
+    let subscriptionSaved = false;
     try {
       const unsupportedReason = getUnsupportedReason();
       if (unsupportedReason) throw new Error(unsupportedReason);
@@ -191,6 +194,7 @@ export function PushNotificationSettings() {
 
       try {
         await invokePushAction('upsert', { subscription: subscription.toJSON() });
+        subscriptionSaved = true;
       } catch (error) {
         try {
           await subscription.unsubscribe();
@@ -201,11 +205,35 @@ export function PushNotificationSettings() {
       }
 
       setStatus('enabled');
-      setMessage(null);
+      const testResult = await invokePushAction('test');
+      if (!testResult?.success || testResult.sent !== 1) {
+        throw new Error('Notifikasi uji tidak berhasil dikirim ke penyedia push.');
+      }
+      setMessage({ text: 'Notifikasi uji berhasil dikirim ke perangkat ini.', tone: 'success' });
     } catch (error) {
       const text = error instanceof Error ? error.message : 'Notifikasi gagal diaktifkan.';
-      setMessage({ text });
+      setMessage({ text, tone: 'error' });
+      if (subscriptionSaved) setTestFailed(true);
       await refreshStatus();
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function retryTestNotification() {
+    setBusy(true);
+    setMessage(null);
+    setTestFailed(false);
+    try {
+      const testResult = await invokePushAction('test');
+      if (!testResult?.success || testResult.sent !== 1) {
+        throw new Error('Notifikasi uji tidak berhasil dikirim ke penyedia push.');
+      }
+      setMessage({ text: 'Notifikasi uji berhasil dikirim ke perangkat ini.', tone: 'success' });
+    } catch (error) {
+      const text = error instanceof Error ? error.message : 'Notifikasi uji gagal dikirim.';
+      setMessage({ text, tone: 'error' });
+      setTestFailed(true);
     } finally {
       setBusy(false);
     }
@@ -232,9 +260,6 @@ export function PushNotificationSettings() {
       {status === 'permission-denied' && (
         <p className="mt-3 text-xs leading-5 text-slate-500">Izinkan notifikasi untuk situs ini di pengaturan browser.</p>
       )}
-      {isIosDevice() && status === 'enabled' && (
-        <p className="mt-3 text-xs leading-5 text-slate-500">iOS membutuhkan iOS 16.4 atau lebih baru dan aplikasi dibuka dari ikon Tambahkan ke Layar Utama.</p>
-      )}
       {status === 'unsupported' && (
         <p className="mt-3 text-xs leading-5 text-slate-500">{getUnsupportedReason()}</p>
       )}
@@ -250,12 +275,27 @@ export function PushNotificationSettings() {
           Aktifkan Notifikasi
         </button>
       )}
+      {status === 'enabled' && testFailed && (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => void retryTestNotification()}
+          className="mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-blue-800 disabled:cursor-not-allowed disabled:opacity-50 sm:w-auto"
+        >
+          {busy ? <LoaderCircle className="h-4 w-4 animate-spin" /> : <Bell className="h-4 w-4" />}
+          Kirim Ulang Notifikasi Uji
+        </button>
+      )}
 
       {message && (
         <p
-          role="alert"
-          aria-live="assertive"
-          className="mt-3 rounded-xl bg-red-50 px-3.5 py-3 text-sm leading-5 text-red-700 ring-1 ring-red-200"
+          role={message.tone === 'error' ? 'alert' : 'status'}
+          aria-live={message.tone === 'error' ? 'assertive' : 'polite'}
+          className={`mt-3 rounded-xl px-3.5 py-3 text-sm leading-5 ring-1 ${
+            message.tone === 'success'
+              ? 'bg-emerald-50 text-emerald-800 ring-emerald-200'
+              : 'bg-red-50 text-red-700 ring-red-200'
+          }`}
         >
           {message.text}
         </p>

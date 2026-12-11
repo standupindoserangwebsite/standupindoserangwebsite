@@ -215,7 +215,7 @@ export function AnnualRecapStory({ year, stats, closingNarrative, musicUrl, onCl
   }
 
   return (
-    <div className="recap-stage min-h-dvh bg-[#1c0406] text-white md:grid md:place-items-center md:p-6">
+    <div className="recap-stage public-page-background public-page-background-dark min-h-dvh bg-[#1c0406] text-white md:grid md:place-items-center md:p-6">
       <div className="recap-device relative mx-auto flex h-[100dvh] w-full max-w-[430px] flex-col overflow-hidden bg-[#35070c] shadow-2xl md:h-[min(880px,calc(100dvh-48px))] md:w-auto md:aspect-[9/19.5] md:rounded-[38px] md:border md:border-white/30">
         {musicUrl && <audio ref={audioRef} src={musicUrl} preload="auto" loop className="hidden" />}
         <div className="recap-device-texture pointer-events-none absolute inset-0" aria-hidden="true" />
